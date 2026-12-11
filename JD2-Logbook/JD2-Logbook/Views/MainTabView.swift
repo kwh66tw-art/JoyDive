@@ -280,8 +280,9 @@ private struct MacLogbookSplitView: View {
                         // v1.4 搜尋收合：列表模式下，放大鏡／篩選／切換／新增由 DiveLogListView 排成同一組
                         //（父子各宣告一組時 macOS 固定把子的排在後面，放大鏡會跑到＋右邊）；月曆模式才由這裡宣告。
                         .toolbar {
+                            // v1.5：`.navigation` 固定在左欄（原因見 `DiveLogListView` 同處註解）。
                             if viewMode == .calendar {
-                                ToolbarItemGroup(placement: .primaryAction) { modeAndAddButtons }
+                                ToolbarItemGroup(placement: .navigation) { modeAndAddButtons }
                             }
                         }
                     }
@@ -312,9 +313,8 @@ private struct MacLogbookSplitView: View {
                 }
             }
         }
-        .sheet(isPresented: $showNewDiveSheet) {
-            DiveLogEditSheet(mode: .new)
-        }
+        // v1.5：存檔後依 `ReviewPromptPolicy` 於頁面關閉後提出評分請求
+        .newDiveSheet(isPresented: $showNewDiveSheet)
     }
 }
 #endif

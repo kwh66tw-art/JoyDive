@@ -8,6 +8,17 @@ Format: `[vX.Y.Z] — YYYY-MM-DD`
 
 ## [Unreleased] — 下一版（未排程）
 
+### 新增
+- 系統評分邀請（PM 2026-12-12「內建評分邀請先做」，iOS＋macOS）：只用 SwiftUI `\.requestReview`（Guideline 5.6.1 禁止自訂評分畫面）。
+  時機（本專案決定，取自 `R-2026-12-11` 成長報告建議）：①匯入完成且至少新增 1 筆，按「完成」時；②手動新增潛水存檔後、手動紀錄累計 ≥3 筆，**新增頁關閉後**才請求。
+  同一 App 版本最多請求一次；系統是否真的顯示由 Apple 決定。判斷在 `Services/ReviewPromptPolicy.swift`，測試 `ReviewPromptPolicyTests`（7 支）。
+  模擬器實測：在新增頁 `dismiss()` 前請求時判斷有走到、視窗未出現，改由呈現端 `onDismiss` 請求後出現（`docs/screenshots/2026-12-12_review-prompt/`）。
+
+### 修正
+- macOS 日誌分頁：搜尋／篩選／日曆／新增按鈕不再因有沒有選取潛水而在「貼左欄標題」與「視窗最右上角」之間跳動（PM 2026-11-15 回報）。
+  機制：`HSplitView` 兩個 NavigationStack 的工具列併成同一條，`.primaryAction` 位置取決於右欄有沒有項目；左欄改 `.navigation` 固定靠前。
+  實驗與截圖：`docs/debug/2026-12-12-macOS-toolbar-jump.md`、`docs/screenshots/2026-12-12_macOS-toolbar-fix/`。
+
 ### 翻譯
 - 日文「Dive Time」ダイブタイム → **潜水時間**（PM 2026-11-12 裁示：維持漢字、省空間；總指揮通知，家族 `decisions/2026-11-12_Type6-日文術語第一參考.md` §六，F-10 術語表 ja 基準已改）。同一 App 的「Duration: %d minutes」日文本來就是「潜水時間：%d 分」，此後一致。只改 1 個值（逐鍵對 HEAD：僅此鍵變更）；iOS 模擬器日文詳細頁截圖 `docs/screenshots/2026-11-12_ja-dive-time/`（編輯頁、地圖潛點頁、macOS 未截圖）。commit `e56ed22`。
 - 繁中「Ceiling」上限深度 → **最淺深度**（PM 2026-11-12 裁示：中文「上／下」方位與數字大小易混；出處 Type3 繁中 p.13、p.16；家族 `decisions/2026-11-12_深度用詞-極限限制與最淺深度.md`，F-10 `ceiling` zh-Hant 基準已改）。只出現在剖面資訊列（`DiveAnalysisView.swift:340`）；只改 1 個值（逐鍵對 HEAD：僅此鍵）；日文シーリング、簡中减压顶未動。iOS 模擬器繁中剖面拖曳截圖 `docs/screenshots/2026-11-13_zh-Hant-ceiling/`（無減壓狀態，數值為「—」；macOS 未截圖）。commit `54c3b8a`。

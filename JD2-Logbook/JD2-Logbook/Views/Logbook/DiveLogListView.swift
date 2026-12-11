@@ -356,8 +356,12 @@ struct DiveLogListView: View {
                         }
                     }
                     // v1.4：放大鏡與篩選移到左欄工具列（原本篩選在搜尋欄旁，搜尋列收合後就看不到）。
+                    // v1.5（PM 11/15 回報、12/12 裁示固定在左欄）：`.navigation`＝靠前排，不用 `.primaryAction`。
+                    // 左右兩欄是 `HSplitView` 裡的兩個 NavigationStack，工具列項目併進同一條視窗工具列、沒有「欄」的概念；
+                    // `.primaryAction` 的位置會隨右欄有沒有項目而改變（無選取＝靠視窗最右，有選取＝貼標題），2026-12-12 實驗紀錄見
+                    // `docs/debug/2026-12-12-macOS-toolbar-jump.md`。月曆模式（`MainTabView` `MacLogbookSplitView`）同一規則。
                     .toolbar {
-                        ToolbarItemGroup(placement: .primaryAction) {
+                        ToolbarItemGroup(placement: .navigation) {
                             searchButton
                             filterMenu
                             if let macToolbarExtras { macToolbarExtras }

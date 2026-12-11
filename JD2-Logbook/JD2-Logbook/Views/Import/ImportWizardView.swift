@@ -4,6 +4,7 @@
 
 import SwiftUI
 import SwiftData
+import StoreKit
 import UniformTypeIdentifiers
 
 // MARK: - 匯入精靈狀態機
@@ -27,6 +28,8 @@ struct ImportFailure: Identifiable {
 
 struct ImportWizardView: View {
     @Environment(AppLanguageManager.self) private var languageManager
+    /// v1.5：系統評分邀請（時機見 `ReviewPromptPolicy`）
+    @Environment(\.requestReview) private var requestReview
     @State private var step: ImportStep = .ready
     @State private var showFilePicker = false
     /// 顯示在 ready 頁的上次選擇摘要（"dive.uddf" 或 "3 files"）
@@ -632,6 +635,11 @@ struct ImportWizardView: View {
 
     private func resetToReady() {
         // Done 按鈕觸發：先切換 Tab 再重設狀態
+        // v1.5：本次有新增潛水 ⇒ 依 `ReviewPromptPolicy` 提出評分請求（同版本最多一次；「Try Again」路徑 count＝0 不會觸發）
+        if case .success(let count, _, _) = step,
+           ReviewPromptPolicy.consume(.importFinished(newDives: count)) {
+            requestReview()
+        }
         onImportSuccess?(pendingHighlightID)
         pendingHighlightID = nil
         selectedFileLabel = nil

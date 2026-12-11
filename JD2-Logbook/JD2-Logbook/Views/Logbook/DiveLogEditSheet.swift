@@ -3,6 +3,7 @@
 
 import SwiftUI
 import SwiftData
+import StoreKit
 import DiveKit
 
 // MARK: - 編輯模式
@@ -24,6 +25,10 @@ struct DiveLogEditSheet: View {
     @AppStorage(UnitSystem.storageKey) private var unitSystem = UnitSystem.metric
 
     let mode: DiveEditMode
+    /// v1.5：新增模式存檔後回報「存檔後的手動紀錄總數」，供 `newDiveSheet(isPresented:)` 決定要不要在頁面關閉後提出評分請求。
+    /// 評分請求不能在本頁發出：2026-12-12 模擬器實測，在本頁 `dismiss()` 前呼叫 `requestReview()`，判斷有走到但系統視窗沒出現
+    /// （匯入路徑非彈出頁，同一台模擬器會出現，截圖 `docs/screenshots/2026-12-12_review-prompt/01_iOS_after_import_done.png`）。
+    var onCreated: ((Int) -> Void)? = nil
 
     // MARK: Form State
     @State private var location: String
@@ -106,8 +111,9 @@ struct DiveLogEditSheet: View {
 
     // MARK: - Init
 
-    init(mode: DiveEditMode) {
+    init(mode: DiveEditMode, onCreated: ((Int) -> Void)? = nil) {
         self.mode = mode
+        self.onCreated = onCreated
 
         switch mode {
         case .new:
@@ -843,6 +849,13 @@ struct DiveLogEditSheet: View {
 
             modelContext.insert(dive)
 
+            // v1.5：回報手動紀錄總數（含剛 insert 未存檔的這筆，見 `ReviewPromptPolicyTests`）；計數失敗 ⇒ 0，不問、不影響存檔。
+            if let onCreated {
+                let manualCount = (try? modelContext.fetchCount(
+                    FetchDescriptor<DiveLog>(predicate: #Predicate { $0.sourceFormat == "manual" }))) ?? 0
+                onCreated(manualCount)
+            }
+
         case .edit(let dive):
             // 剖面 CSV 的日期是匯入時代填的；使用者改過日期 ⇒ 視為已核對，恢復參與殘氮鏈。
             // 使用者核對過的欄位（剖面 CSV 日期、氣體）標為已確認，見 `DiveLog.userEditConfirmations`。
@@ -899,6 +912,34 @@ struct DiveLogEditSheet: View {
 }
 
 // MARK: - Helpers
+
+// MARK: - 新增潛水頁＋評分邀請（v1.5）
+
+/// 呈現「新增潛水」頁；存檔後若 `ReviewPromptPolicy` 判定要問，**等頁面關閉後**才呼叫系統評分邀請。
+/// iOS（`LogbookContainerView`）與 macOS（`MainTabView`）兩個呈現點共用，避免兩邊各寫一份。
+private struct NewDiveSheetModifier: ViewModifier {
+    @Binding var isPresented: Bool
+    @Environment(\.requestReview) private var requestReview
+    @State private var reviewPending = false
+
+    func body(content: Content) -> some View {
+        content.sheet(isPresented: $isPresented, onDismiss: {
+            guard reviewPending else { return }
+            reviewPending = false
+            requestReview()
+        }) {
+            DiveLogEditSheet(mode: .new) { manualCount in
+                reviewPending = ReviewPromptPolicy.consume(.manualDiveCreated(totalManualDives: manualCount))
+            }
+        }
+    }
+}
+
+extension View {
+    func newDiveSheet(isPresented: Binding<Bool>) -> some View {
+        modifier(NewDiveSheetModifier(isPresented: isPresented))
+    }
+}
 
 // MARK: - Preview
 

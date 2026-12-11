@@ -64,9 +64,8 @@ struct LogbookContainerView: View {
             .navigationDestination(for: DiveLog.self) { dive in
                 DiveLogDetailView(dive: dive)
             }
-            .sheet(isPresented: $showNewDiveSheet) {
-                DiveLogEditSheet(mode: .new)
-            }
+            // v1.5：存檔後依 `ReviewPromptPolicy` 於頁面關閉後提出評分請求
+            .newDiveSheet(isPresented: $showNewDiveSheet)
         }
     }
 }
