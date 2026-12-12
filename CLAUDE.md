@@ -67,6 +67,7 @@
 ### v1.1 開發（2026-07-14 啟動，2026-07-17 完工 13/14 項）
 - 詳細紀錄見 `V1_1_BACKLOG.md`、`CHANGELOG.md` 2026-07-17 條目
 - 已完成：#1–8、#11–14（技術債 3 項 + importExtrasJSON/avgDepth/裝置欄位 + DiveKit 互動剖面圖/組織艙飽和度 + Garmin Connect JSON + 測試覆蓋率 89.1% + Export/Import 備份 + 地圖 recenter + 語言切換）
+  - ⚠️ **Export/Import 備份 UI 自 v1.2 起隱藏，使用者看不到**（`SettingsView.swift` `showBackupSection = false`，理由：尚未完整測試；程式碼保留）。真機驗證、資料備份不能寫「用 App 匯出」——iOS 用 Xcode「Download Container」，macOS 複製 App 容器資料夾（2026-12-13 PM 指正後補註）
 - **#9/#10（iOS 18 Widget）PM 確認不需要，終止規劃**，不會排入後續版本
 - **重要架構變更**：本地 `JD2Core/Algorithm/{Buhlmann,DiveEngine}.swift`、`Constants/AlgorithmConstants.swift`、`Models/{GasMix,DiveEnvironment}.swift` 已整包替換為 Ultra 的 `DiveKit` 版本（原本是零呼叫端的死碼，含 9 項已知安全問題）；`JD2Core/Algorithm/` 新增 `DecoCalculator`/`DivePlanner`/`FreeDive`/`GuidanceBanner`/`OxygenToxicity`/`DiveReplayEngine`，`JD2Core/State/` 為新資料夾（`DiveComputerState`/`LogSummary`/`SurfaceStatus`）
 - ~~**待決策**：macOS `LSApplicationCategoryType` 誤觸發遊戲模式~~——2026-07-25 已改 healthcare-fitness 解決；2026-10-10 v1.3 再改 `sports`（見 `docs/KNOWN_ISSUES.md`）
