@@ -26,7 +26,7 @@ final class SchemaMigrationHistoryTests: XCTestCase {
     }
 
     private func openWithAppPath(_ url: URL) throws -> [DiveLog] {
-        let schema = Schema(versionedSchema: DiveLogSchemaV1_4.self)
+        let schema = Schema(versionedSchema: DiveLogSchemaV1_5.self)
         let result = DiveLogDatabase.openPersistentContainer(
             schema: schema, configuration: ModelConfiguration(schema: schema, url: url))
         guard case .success(let container) = result else {
@@ -89,5 +89,40 @@ final class SchemaMigrationHistoryTests: XCTestCase {
         XCTAssertEqual(dive.waterTemperature, 15)
         XCTAssertTrue(dive.matchesSearch("amy"), "v1.2 匯入的潛伴遷移後可搜尋")
         XCTAssertEqual(dive.diveModeValue, .scuba)
+    }
+
+    /// v1.4 (Build 5) store → v1.5：既有值保留、`diveNumber` 遷移後為 nil；App 開檔後的補號依時間編 1…N、只編水肺。
+    func testV1_4StoreMigratesAndGetsChronologicalDiveNumbers() throws {
+        let url = tempDir.appendingPathComponent("v1_4.store")
+        do {
+            let schema = Schema(versionedSchema: DiveLogSchemaV1_4.self)
+            let container = try ModelContainer(for: schema, configurations: [ModelConfiguration(schema: schema, url: url)])
+            let context = ModelContext(container)
+            // 刻意亂序寫入：編號要照時間，不照寫入順序。
+            for (day, mode) in [(3, "scuba"), (1, "scuba"), (2, "free"), (4, "scuba")] {
+                let old = DiveLogSchemaV1_4.DiveLog(dateTime: Date(timeIntervalSince1970: Double(day) * 86_400),
+                                                    location: "d\(day)", maxDepth: 18, diveTimeSeconds: 2400)
+                old.diveMode = mode
+                old.environmentType = nil
+                context.insert(old)
+            }
+            try context.save()
+        }
+        let schema = Schema(versionedSchema: DiveLogSchemaV1_5.self)
+        guard case .success(let container) = DiveLogDatabase.openPersistentContainer(
+            schema: schema, configuration: ModelConfiguration(schema: schema, url: url)) else {
+            return XCTFail("v1.4 store 應可遷移到 v1.5")
+        }
+        let context = ModelContext(container)
+        let before = try context.fetch(FetchDescriptor<DiveLog>())
+        XCTAssertEqual(before.count, 4)
+        XCTAssertTrue(before.allSatisfy { $0.diveNumber == nil }, "遷移本身不補號")
+        XCTAssertTrue(before.allSatisfy { $0.environmentType == nil }, "既有值不得改寫")
+
+        XCTAssertEqual(DiveLogDatabase.assignMissingDiveNumbers(context: context, autoAssign: true), 3)
+        let dives = try ModelContext(container).fetch(FetchDescriptor<DiveLog>(sortBy: [SortDescriptor(\.dateTime)]))
+        XCTAssertEqual(dives.map(\.location), ["d1", "d2", "d3", "d4"])
+        XCTAssertEqual(dives.map(\.diveNumber), [1, nil, 2, 3], "已存檔；自由潛水不編號")
+        XCTAssertEqual(DiveLogDatabase.assignMissingDiveNumbers(context: context, autoAssign: true), 0, "第二次開檔不重複補號")
     }
 }

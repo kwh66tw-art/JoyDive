@@ -48,6 +48,9 @@ struct DiveLogBackupEntry: Codable {
     var diveMode: String?
     var avgDepth: Double
     var importExtrasJSON: String
+    /// 潛水編號（v1.5）。Optional：舊備份檔沒有這個 key（理由同 `diveMode`）。
+    /// 還原規則見 `DiveLogDatabase.importFromJSON`（資料庫原本沒有編號才沿用備份的編號）。
+    var diveNumber: Int?
     var createdAt: Date
     var updatedAt: Date
 
@@ -82,6 +85,7 @@ struct DiveLogBackupEntry: Codable {
         diveMode              = dive.diveMode
         avgDepth              = dive.avgDepth
         importExtrasJSON      = dive.importExtrasJSON
+        diveNumber            = dive.diveNumber
         createdAt             = dive.createdAt
         updatedAt             = dive.updatedAt
     }
@@ -120,6 +124,7 @@ struct DiveLogBackupEntry: Codable {
         dive.diveMode              = diveMode ?? DiveLogMode.scuba.rawValue
         dive.avgDepth              = avgDepth
         dive.importExtrasJSON      = importExtrasJSON
+        dive.diveNumber            = diveNumber
         dive.createdAt             = createdAt
         dive.updatedAt             = updatedAt
         return dive

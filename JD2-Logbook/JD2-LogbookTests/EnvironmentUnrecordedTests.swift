@@ -66,7 +66,7 @@ final class EnvironmentUnrecordedTests: XCTestCase {
             try context.save()
         }
 
-        let v2Schema = Schema(versionedSchema: DiveLogSchemaV1_4.self)
+        let v2Schema = Schema(versionedSchema: DiveLogSchemaV1_5.self)
         let result = DiveLogDatabase.openPersistentContainer(
             schema: v2Schema, configuration: ModelConfiguration(schema: v2Schema, url: storeURL))
         guard case .success(let container) = result else {
@@ -83,7 +83,7 @@ final class EnvironmentUnrecordedTests: XCTestCase {
     /// 遷移後的 V2 store 可寫入 nil（新紀錄未記錄）並讀回 nil。
     func testV2StoreRoundtripsNil() throws {
         let storeURL = tempDir.appendingPathComponent("v2.store")
-        let schema = Schema(versionedSchema: DiveLogSchemaV1_4.self)
+        let schema = Schema(versionedSchema: DiveLogSchemaV1_5.self)
         let config = ModelConfiguration(schema: schema, url: storeURL)
         do {
             guard case .success(let container) = DiveLogDatabase.openPersistentContainer(schema: schema, configuration: config)

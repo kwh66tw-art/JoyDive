@@ -23,6 +23,8 @@ struct DiveLogDetailView: View {
 
     // v1.2 #4：公制／英制單位系統，儲存值永遠是公制，這裡只負責顯示層換算。
     @AppStorage(UnitSystem.storageKey) private var unitSystem = UnitSystem.metric
+    /// v1.5 設定「自動編號」：關閉時整個潛水編號不顯示，與舊版相同（PM 2026-12-12）。
+    @AppStorage(DiveNumbering.autoNumberingKey) private var autoNumbering = DiveNumbering.autoNumberingDefault
 
     // MARK: - Computed
 
@@ -334,6 +336,13 @@ struct DiveLogDetailView: View {
 
     private var heroHeader: some View {
         VStack(alignment: .leading, spacing: 6) {
+            // v1.5 潛水編號（PM 2026-12-12 Q5「最上面找適合位置」）：地點上方一行；沒有編號（自由潛水／浮潛）不佔位。
+            if autoNumbering, let number = dive.diveNumber {
+                Text(verbatim: "#\(number)")
+                    .font(.subheadline.weight(.semibold).monospacedDigit())
+                    .foregroundStyle(.tint)
+                    .accessibilityLabel(Text(verbatim: "\(languageManager.localized("Dive Number")) \(number)"))
+            }
             // 地點名稱
             HStack {
                 Image(systemName: "location.fill")

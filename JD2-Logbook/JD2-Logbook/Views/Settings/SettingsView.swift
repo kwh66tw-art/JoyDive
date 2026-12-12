@@ -13,6 +13,8 @@ struct SettingsView: View {
     @State private var locationProvider       = UserLocationProvider()
     @AppStorage(UserLocationProvider.isEnabledKey) private var gpsLocationEnabled = false
     @AppStorage(UnitSystem.storageKey) private var unitSystem = UnitSystem.metric
+    /// v1.5 潛水編號：自動編號開關（`DiveNumbering.autoNumberingKey`）。
+    @AppStorage(DiveNumbering.autoNumberingKey) private var autoNumbering = DiveNumbering.autoNumberingDefault
     #if os(iOS)
     @State private var showPremiumSheet       = false
     @State private var showRestoreAlert       = false
@@ -81,6 +83,22 @@ struct SettingsView: View {
                         Label(languageManager.localized("Units"), systemImage: "ruler")
                     }
                     .pickerStyle(.segmented)
+                }
+
+                // ── 潛水編號（v1.5，PM 2026-12-12：有開啟才自動編序號）──────
+                Section(
+                    header: Text(verbatim: languageManager.localized("Dive Number")),
+                    footer: Text(verbatim: languageManager.localized("When on, new and imported scuba dives get the next number automatically, and scuba dives without a number are numbered in date order."))
+                ) {
+                    Toggle(isOn: $autoNumbering) {
+                        Label(languageManager.localized("Auto Numbering"), systemImage: "number")
+                    }
+                    .onChange(of: autoNumbering) { _, isOn in
+                        // 打開時立刻補齊沒有編號的水肺紀錄（依時間，接在最大編號之後）；關閉不清既有編號。
+                        if isOn {
+                            DiveLogDatabase.assignMissingDiveNumbers(context: DiveLogDatabase.shared.context, autoAssign: true)
+                        }
+                    }
                 }
 
                 // ── GPS 定位（雙平台：地圖 recenter 按鈕的前置開關）──────

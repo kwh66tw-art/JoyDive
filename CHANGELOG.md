@@ -13,11 +13,19 @@ Format: `[vX.Y.Z] — YYYY-MM-DD`
   時機（本專案決定，取自 `R-2026-12-11` 成長報告建議）：①匯入完成且至少新增 1 筆，按「完成」時；②手動新增潛水存檔後、手動紀錄累計 ≥3 筆，**新增頁關閉後**才請求。
   同一 App 版本最多請求一次；系統是否真的顯示由 Apple 決定。判斷在 `Services/ReviewPromptPolicy.swift`，測試 `ReviewPromptPolicyTests`（7 支）。
   模擬器實測：在新增頁 `dismiss()` 前請求時判斷有走到、視窗未出現，改由呈現端 `onDismiss` 請求後出現（`docs/screenshots/2026-12-12_review-prompt/`）。
+- 潛水編號（Dive #）＋次數里程碑慶祝（PM 2026-12-12，規格 `docs/decisions/D-2026-12-12-潛水編號規格.md`，iOS＋macOS）：
+  只編水肺。升級後依時間自動編 #1…N；新紀錄＝最大編號＋1；新增時可手動填號（撞號的往後推、遇空號即停）；編輯改號可選「只變更這筆／後續潛水依序變動」。
+  匯入或新增讓最大編號跨過 4／10／30／50／100／200／300／500／1000 時彈出慶祝卡片（第一次匯入不慶祝；慶祝那次不問評分）。
+  設定頁「自動編號」開關（首次安裝預設開、從舊版升級預設關，之後不動使用者的選擇；關閉時不帶號、編號欄與「#N」全部隱藏，同舊版）。詳細頁頂端顯示「#N」。資料模型新增 `DiveLog.diveNumber`，schema V1_4（凍結）→ V1_5 輕量遷移；備份 JSON 帶編號（舊備份相容）。
+  測試 `DiveNumberingTests`（23 支）＋`SchemaMigrationHistoryTests` v1.4→v1.5；截圖 `docs/screenshots/2026-12-12_dive-number/`。
 
 ### 修正
 - macOS 日誌分頁：搜尋／篩選／日曆／新增按鈕不再因有沒有選取潛水而在「貼左欄標題」與「視窗最右上角」之間跳動（PM 2026-11-15 回報）。
   機制：`HSplitView` 兩個 NavigationStack 的工具列併成同一條，`.primaryAction` 位置取決於右欄有沒有項目；左欄改 `.navigation` 固定靠前。
   實驗與截圖：`docs/debug/2026-12-12-macOS-toolbar-jump.md`、`docs/screenshots/2026-12-12_macOS-toolbar-fix/`。
+- 新增潛水：打完深度馬上按 ✓ 不會存、要按第二次（PM 2026-12-12）。量測：狀態 ≤18 ms 就變可用，但工具列按鈕從停用轉可用後一段時間內點擊被丟掉、`save()` 沒被呼叫。
+  存檔鈕不再停用，改在 `save()` 檢查必填（未填 ⇒ 游標跳到該欄、不存）。iOS＋macOS。紀錄 `docs/debug/2026-12-12-new-dive-save-two-taps.md`。
+- 新增潛水的最大深度欄：「0.0」原本是真的文字（點進去打 2 會變 20.0），改成提示字；輸入中的數字不再偏灰。iOS＋macOS。
 
 ### 翻譯
 - 日文「Dive Time」ダイブタイム → **潜水時間**（PM 2026-11-12 裁示：維持漢字、省空間；總指揮通知，家族 `decisions/2026-11-12_Type6-日文術語第一參考.md` §六，F-10 術語表 ja 基準已改）。同一 App 的「Duration: %d minutes」日文本來就是「潜水時間：%d 分」，此後一致。只改 1 個值（逐鍵對 HEAD：僅此鍵變更）；iOS 模擬器日文詳細頁截圖 `docs/screenshots/2026-11-12_ja-dive-time/`（編輯頁、地圖潛點頁、macOS 未截圖）。commit `e56ed22`。

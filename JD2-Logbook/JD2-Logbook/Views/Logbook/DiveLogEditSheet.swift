@@ -23,16 +23,23 @@ struct DiveLogEditSheet: View {
     // v1.2 #4：公制／英制單位系統，@State 內部儲存值永遠是公制，
     // 這裡只負責輸入欄位的雙向換算（顯示值 ↔ 公制儲存值）。
     @AppStorage(UnitSystem.storageKey) private var unitSystem = UnitSystem.metric
+    /// v1.5 設定「自動編號」：關閉時整個潛水編號不顯示，與舊版相同（PM 2026-12-12）。
+    @AppStorage(DiveNumbering.autoNumberingKey) private var autoNumbering = DiveNumbering.autoNumberingDefault
 
     let mode: DiveEditMode
-    /// v1.5：新增模式存檔後回報「存檔後的手動紀錄總數」，供 `newDiveSheet(isPresented:)` 決定要不要在頁面關閉後提出評分請求。
+    /// v1.5：新增模式存檔後回報 `NewDiveSaveResult`（手動紀錄總數＋達成的潛水次數門檻），供 `newDiveSheet(isPresented:)`
+    /// 在頁面關閉後決定要慶祝還是提出評分請求。
     /// 評分請求不能在本頁發出：2026-12-12 模擬器實測，在本頁 `dismiss()` 前呼叫 `requestReview()`，判斷有走到但系統視窗沒出現
     /// （匯入路徑非彈出頁，同一台模擬器會出現，截圖 `docs/screenshots/2026-12-12_review-prompt/01_iOS_after_import_done.png`）。
-    var onCreated: ((Int) -> Void)? = nil
+    var onCreated: ((NewDiveSaveResult) -> Void)? = nil
 
     // MARK: Form State
     @State private var location: String
-    @State private var maxDepth: Double
+    /// 最大深度（公尺）；nil＝還沒填，欄位留空只顯示提示字（PM 2026-12-12：原本 0 會被格式化成真的「0.0」文字，
+    /// 點在數字前打「2」變「20.0」、點在後面會接在「0.0」之後）。
+    @State private var maxDepthMeters: Double?
+    /// 0＝未填（0 m 不是有效潛水深度，見下方 `isSaveEnabled`）。
+    private var maxDepth: Double { maxDepthMeters ?? 0 }
     @State private var durationMinutes: Int     // 儲存為整數分鐘（精度足夠手動輸入）
     /// 編輯：原始潛水時間（秒）。分鐘數沒改 ⇒ 存檔保留原秒數，不截成整分鐘
     /// （PM 2026-10-10「保留輸入值不更改」；原本 4674 s 只要按儲存就變 4620 s，出水時間與水面間隔跟著變）。
@@ -103,6 +110,20 @@ struct DiveLogEditSheet: View {
     @State private var cylinderStartPressure: Double?
     @State private var cylinderEndPressure: Double?
 
+    // MARK: - 潛水編號（v1.5，`DiveNumbering`）
+    /// 目前輸入的編號；nil＝空白。新增模式空白＝存檔時自動帶最大編號＋1（(b)）；
+    /// 新增時手動填 ⇒ 撞到後面連續的編號就往後推、遇空號即停（PM 2026-12-12 補充，`DiveNumbering.insert`）。
+    @State private var diveNumber: Int?
+    private let originalDiveNumber: Int?
+    /// 編號改了且後面還有紀錄 ⇒ 問「只改這筆／後續依序變動」。
+    @State private var numberOptions: [DiveNumbering.EditOption] = []
+    @State private var showsNumberDialog = false
+    /// 編號不合法時的提示文字（前一筆／下一筆編號已填入）。
+    @State private var invalidNumberMessage = ""
+    @State private var showsNumberInvalid = false
+    /// 新增模式欄位的提示值：目前最大編號＋1（留空時存檔會用這個）。
+    @State private var autoNumberHint: Int?
+
     // MARK: Keyboard Focus (Tab / Shift+Tab 導覽)
     private enum Field: Hashable {
         case location, entryTime, durationMinutes, maxDepth, waterTemp, notes
@@ -111,7 +132,7 @@ struct DiveLogEditSheet: View {
 
     // MARK: - Init
 
-    init(mode: DiveEditMode, onCreated: ((Int) -> Void)? = nil) {
+    init(mode: DiveEditMode, onCreated: ((NewDiveSaveResult) -> Void)? = nil) {
         self.mode = mode
         self.onCreated = onCreated
 
@@ -122,9 +143,11 @@ struct DiveLogEditSheet: View {
             // maxDepth 不給預設值：0 是唯一在潛水裡真正「不可能」的深度（沒有人潛到
             // 表面等於沒下潛），沿用既有 isSaveEnabled（maxDepth > 0）擋掉未填就存檔，
             // 不會把假的英制換算數字（原本 18.0m→59.1ft）誤植成使用者沒填過的資料。
-            _maxDepth           = State(initialValue: 0)
+            _maxDepthMeters     = State(initialValue: nil)
             _durationMinutes    = State(initialValue: 45)
             originalDiveTimeSeconds = nil
+            _diveNumber         = State(initialValue: nil)
+            originalDiveNumber  = nil
             // 不給預設值（C2）：28.0 是一個合理的熱帶水溫，使用者不會覺得需要改
             // 它，於是預設值就變成了記錄值。比照 airTemperature 等既有欄位。
             _waterTemperature   = State(initialValue: nil)
@@ -165,9 +188,11 @@ struct DiveLogEditSheet: View {
 
         case .edit(let dive):
             _location           = State(initialValue: dive.location)
-            _maxDepth           = State(initialValue: dive.maxDepth)
+            _maxDepthMeters     = State(initialValue: dive.maxDepth > 0 ? dive.maxDepth : nil)
             _durationMinutes    = State(initialValue: max(1, dive.diveTimeSeconds / 60))
             originalDiveTimeSeconds = dive.diveTimeSeconds
+            _diveNumber         = State(initialValue: dive.diveNumber)
+            originalDiveNumber  = dive.diveNumber
             _waterTemperature   = State(initialValue: dive.waterTemperature)
             _environmentType    = State(initialValue: dive.environmentType)
             showsLegacyAltitudeOption = dive.environmentType == DiveLog.legacyAltitudeEnvironmentType
@@ -218,10 +243,10 @@ struct DiveLogEditSheet: View {
 
     // MARK: - Unit-aware Bindings（顯示值 ↔ 公制儲存值）
 
-    private var maxDepthDisplay: Binding<Double> {
+    private var maxDepthDisplay: Binding<Double?> {
         Binding(
-            get: { unitSystem.convertDepth(metersValue: maxDepth) },
-            set: { maxDepth = unitSystem.metersValue(fromDisplay: $0) }
+            get: { maxDepthMeters.map { unitSystem.convertDepth(metersValue: $0) } },
+            set: { maxDepthMeters = $0.map { unitSystem.metersValue(fromDisplay: $0) } }
         )
     }
 
@@ -278,6 +303,10 @@ struct DiveLogEditSheet: View {
     /// 氣體區塊：自由潛水／浮潛不顯示；空白（未定）與水肺顯示。
     private var showsGasSection: Bool { diveMode == nil || diveMode == .scuba }
 
+    /// 編號欄：設定「自動編號」開啟、且是水肺才有（Q7）。空白模式＝氣體不可信的水肺紀錄（存檔不改模式），一樣顯示。
+    /// 關閉時欄位不顯示、存檔不動編號（與舊版相同，PM 2026-12-12）。
+    private var showsDiveNumber: Bool { autoNumbering && (diveMode == nil || diveMode == .scuba) }
+
     /// 氣體選項鎖住：可信 Trimix；或氣體不可信且（原因是多氣體／循環呼吸器，或模式尚未重選為水肺）。
     private var gasLocked: Bool {
         if isTrustedTrimix { return true }
@@ -309,6 +338,25 @@ struct DiveLogEditSheet: View {
                     // 匯入紀錄一律落在 scuba（DiveImportKit 的 ParsedDiveLog 沒有
                     // dive mode 欄位，見 V1_2_BACKLOG.md），使用者要在這裡手動改。
                     // 手動新增一律水肺、不顯示（PM 2026-10-07）；編輯既有紀錄才可改。
+                    // v1.5 潛水編號：只有水肺有編號（Q7）。新增模式也顯示（PM 2026-12-12 補充：可新增到跳號空缺）；
+                    // 空白＝自動帶號，提示文字顯示會帶的號碼。
+                    if showsDiveNumber {
+                        HStack {
+                            Text(languageManager.localized("Dive Number"))
+                                .foregroundStyle(.primary)
+                            Spacer()
+                            Text(verbatim: "#").foregroundStyle(.secondary)
+                            TextField(autoNumberHint.map(String.init) ?? "", value: $diveNumber, format: .number.grouping(.never))
+                                .labelsHidden()
+                                #if os(iOS)
+                                .keyboardType(.numberPad)
+                                #endif
+                                .multilineTextAlignment(.trailing)
+                                .frame(width: 70)
+                        }
+                        .accessibilityElement(children: .combine)
+                    }
+
                     if case .edit = mode {
                         Picker(languageManager.localized("Dive Mode"), selection: $diveMode) {
                             if modeStartsBlank {
@@ -401,7 +449,7 @@ struct DiveLogEditSheet: View {
                             .multilineTextAlignment(.trailing)
                             .frame(width: 70)
                             .focused($focusedField, equals: .maxDepth)
-                            .foregroundStyle(maxDepth == 0 ? .secondary : .primary)
+                            // 空值由 placeholder「0.0」以系統灰色呈現；輸入的數字一律主色（2026-12-12，原本依 maxDepth == 0 變灰）。
                         Text(unitSystem.depthSymbol)
                             .foregroundStyle(.secondary)
                     }
@@ -439,7 +487,7 @@ struct DiveLogEditSheet: View {
                 } header: {
                     Text(verbatim: languageManager.localized("Dive Data & Time"))
                 } footer: {
-                    // 「儲存」按鈕在 maxDepth == 0 時會靜默停用，沒有任何視覺/VoiceOver
+                    // （v1.5 起存檔鈕不再停用，未填按下會跳到此欄；以下為原背景）「儲存」按鈕在 maxDepth == 0 時會靜默停用，沒有任何視覺/VoiceOver
                     // 提示——真機 VoiceOver 走查回報「無法儲存」，其實是不知道深度必填。
                     // 用紅色星號（通行做法，不用翻譯）+ 已 18 語言翻譯的「必填」字樣，
                     // 不要再用整句英文（PM 指出英文提示不隨語系切換）。
@@ -762,7 +810,7 @@ struct DiveLogEditSheet: View {
                             Button { save() } label: { Image(systemName: "checkmark") }
                         }
                     }
-                        .disabled(!isSaveEnabled)
+                        // 不用 `.disabled`：見 `save()` 開頭說明（PM 2026-12-12「存檔延遲查清楚並且解決掉」）。
                         .accessibilityLabel(languageManager.localized("Save"))
                         .accessibilityHint(
                             isSaveEnabled ? "" : "\(languageManager.localized("Max Depth")): \(languageManager.localized("Required"))"
@@ -774,13 +822,35 @@ struct DiveLogEditSheet: View {
                 }
                 ToolbarItem(placement: .confirmationAction) {
                     Button(languageManager.localized("Save")) { save() }
-                        .disabled(!isSaveEnabled)
                         .fontWeight(.semibold)
                         .accessibilityHint(
                             isSaveEnabled ? "" : "\(languageManager.localized("Max Depth")): \(languageManager.localized("Required"))"
                         )
                 }
                 #endif
+            }
+        }
+        .confirmationDialog(languageManager.localized("Dive Number"), isPresented: $showsNumberDialog,
+                            titleVisibility: .visible) {
+            if numberOptions.contains(.onlyThis) {
+                Button(languageManager.localized("Change Only This Dive")) { performSave(numberOption: .onlyThis) }
+            }
+            if numberOptions.contains(.shiftFollowing) {
+                Button(languageManager.localized("Renumber Later Dives")) { performSave(numberOption: .shiftFollowing) }
+            }
+            Button(languageManager.localized("Cancel"), role: .cancel) {}
+        } message: {
+            Text(verbatim: numberDialogMessage)
+        }
+        .alert(languageManager.localized("Dive Number"), isPresented: $showsNumberInvalid) {
+            Button(languageManager.localized("OK"), role: .cancel) {}
+        } message: {
+            Text(verbatim: invalidNumberMessage)
+        }
+        .onAppear {
+            // 設定「自動編號」關閉 ⇒ 不提示（留空就是沒有編號）。
+            if case .new = mode, autoNumbering {
+                autoNumberHint = DiveNumbering.maxNumber(in: DiveNumbering.allDives(in: modelContext)) + 1
             }
         }
         #if !os(iOS)
@@ -792,12 +862,68 @@ struct DiveLogEditSheet: View {
 
     // MARK: - Save
 
+    /// 編號選項的說明：只有「後續依序變動」可選時，說明為什麼不能只改這筆。
+    private var numberDialogMessage: String {
+        let delta = (diveNumber ?? 0) - (originalDiveNumber ?? 0)
+        let shift = String(format: languageManager.localized("Later dives will change by %@."), locale: languageManager.locale,
+                           delta > 0 ? "+\(delta)" : "\(delta)")
+        if numberOptions.contains(.onlyThis) { return shift }
+        return languageManager.localized("This number is not lower than the next dive, so later dives must be renumbered.") + "\n" + shift
+    }
+
     /// 編輯存檔時是否寫入氣體：使用者動過氣體、氣體沒鎖、且模式是水肺（自由潛水／浮潛不寫氣體）。
     private var gasWillBeWritten: Bool {
         gasEdited && !gasLocked && diveMode == .scuba
     }
 
+    private func showInvalidNumber(previous: Int) {
+        invalidNumberMessage = String(format: languageManager.localized("The dive number must be greater than the previous dive (#%lld)."),
+                                      locale: languageManager.locale, previous)
+        showsNumberInvalid = true
+    }
+
+    /// 存檔入口：編號有填／有改 ⇒ 先檢查合法性、必要時問選項，再 `performSave`。
     private func save() {
+        // 必填沒填 ⇒ 游標跳到該欄、不存檔。存檔鈕刻意**不用** `.disabled(!isSaveEnabled)`：
+        // 2026-12-12 模擬器（iOS 26.2）量測——填入深度後 SwiftUI 狀態 10–18 ms 內已變可用，
+        // 但工具列按鈕要更久才接受點擊：打完數字立刻按，`save()` 沒被呼叫；等 0.74 s 再按才正常。
+        // 改在這裡檢查，就不依賴按鈕停用狀態切換的時間。紀錄：`docs/debug/2026-12-12-new-dive-save-two-taps.md`。
+        guard isSaveEnabled else {
+            focusedField = maxDepth > 0 ? .durationMinutes : .maxDepth
+            return
+        }
+        // 新增：手動填的編號必須大於前一筆；撞號的往後推到空號為止（PM 2026-12-12 補充）。
+        if case .new = mode, showsDiveNumber, let newNumber = diveNumber {
+            let probe = DiveLog(dateTime: entryTime, location: "", maxDepth: 0, diveTimeSeconds: 0)
+            probe.diveModeValue = .scuba
+            switch DiveNumbering.checkNewNumber(newNumber, for: probe,
+                                                existing: DiveNumbering.allDives(in: modelContext)) {
+            case .ok:
+                performSave(numberOption: nil)
+            case .notAbovePrevious(let previous):
+                showInvalidNumber(previous: previous)
+            }
+            return
+        }
+        guard case .edit(let dive) = mode, showsDiveNumber,
+              let newNumber = diveNumber, newNumber != originalDiveNumber else {
+            performSave(numberOption: nil)
+            return
+        }
+        let all = DiveNumbering.allDives(in: modelContext)
+        let options = DiveNumbering.allowedOptions(newNumber: newNumber, for: dive, in: all)
+        switch options.count {
+        case 0:
+            showInvalidNumber(previous: DiveNumbering.neighbors(of: dive, in: all).previous ?? 0)
+        case 1:
+            performSave(numberOption: options[0])
+        default:
+            numberOptions = options
+            showsNumberDialog = true
+        }
+    }
+
+    private func performSave(numberOption: DiveNumbering.EditOption?) {
         let totalSeconds = effectiveDiveTimeSeconds
         // 編輯：使用者沒動氣體 ⇒ 原樣保留（含可信 Trimix、不可信氣體、32.5% 這類非整數值）。
         let originalGasMixJSON: String? = {
@@ -847,16 +973,30 @@ struct DiveLogEditSheet: View {
             dive.cylinderStartPressure = cylinderStartPressure
             dive.cylinderEndPressure = cylinderEndPressure
 
+            let previousMax = DiveNumbering.maxNumber(in: DiveNumbering.allDives(in: modelContext))
             modelContext.insert(dive)
+            // 手動填的編號已在 `save()` 檢查過；撞號往後推到空號為止。空白 ⇒ `assignMissing` 帶最大編號＋1（(b)）。
+            let all = DiveNumbering.allDives(in: modelContext)
+            if dive.diveModeValue == .scuba, let diveNumber {
+                DiveNumbering.insert(number: diveNumber, for: dive, existing: all)
+            }
+            // 手動新增讓最大編號跨過門檻就慶祝（Q6：只有匯入／新增才慶祝）；填進空缺不會提高最大編號 ⇒ 不慶祝。
+            DiveNumbering.assignMissing(in: all)
+            let milestone = DiveNumbering.milestone(from: previousMax, to: DiveNumbering.maxNumber(in: all))
 
             // v1.5：回報手動紀錄總數（含剛 insert 未存檔的這筆，見 `ReviewPromptPolicyTests`）；計數失敗 ⇒ 0，不問、不影響存檔。
             if let onCreated {
                 let manualCount = (try? modelContext.fetchCount(
                     FetchDescriptor<DiveLog>(predicate: #Predicate { $0.sourceFormat == "manual" }))) ?? 0
-                onCreated(manualCount)
+                onCreated(NewDiveSaveResult(totalManualDives: manualCount, milestone: milestone))
             }
 
         case .edit(let dive):
+            // v1.5 潛水編號：先套用（`save()` 已用改日期前的時間順序檢查過合法性），再改其他欄位。
+            if let numberOption, let newNumber = diveNumber {
+                DiveNumbering.apply(newNumber: newNumber, to: dive,
+                                    in: DiveNumbering.allDives(in: modelContext), option: numberOption)
+            }
             // 剖面 CSV 的日期是匯入時代填的；使用者改過日期 ⇒ 視為已核對，恢復參與殘氮鏈。
             // 使用者核對過的欄位（剖面 CSV 日期、氣體）標為已確認，見 `DiveLog.userEditConfirmations`。
             if let extras = dive.userEditConfirmations(newDateTime: entryTime,
@@ -893,6 +1033,8 @@ struct DiveLogEditSheet: View {
             dive.cylinderEndPressure = cylinderEndPressure
 
             dive.updatedAt = Date()
+            // 模式改成自由潛水／浮潛 ⇒ 清掉編號；改回水肺 ⇒ 接在最大編號之後（不重排其他紀錄）。
+            DiveNumbering.assignMissing(in: DiveNumbering.allDives(in: modelContext))
         }
 
         dismiss()
@@ -921,17 +1063,30 @@ private struct NewDiveSheetModifier: ViewModifier {
     @Binding var isPresented: Bool
     @Environment(\.requestReview) private var requestReview
     @State private var reviewPending = false
+    @State private var celebrationPending: Int?
+    @State private var celebratedMilestone: Int?
 
     func body(content: Content) -> some View {
         content.sheet(isPresented: $isPresented, onDismiss: {
+            if let milestone = celebrationPending {
+                celebrationPending = nil
+                celebratedMilestone = milestone
+                return
+            }
             guard reviewPending else { return }
             reviewPending = false
             requestReview()
         }) {
-            DiveLogEditSheet(mode: .new) { manualCount in
-                reviewPending = ReviewPromptPolicy.consume(.manualDiveCreated(totalManualDives: manualCount))
+            DiveLogEditSheet(mode: .new) { result in
+                // 達成門檻 ⇒ 這次慶祝、不問評分（不消耗本版的評分機會）。
+                if let milestone = result.milestone {
+                    celebrationPending = milestone
+                } else {
+                    reviewPending = ReviewPromptPolicy.consume(.manualDiveCreated(totalManualDives: result.totalManualDives))
+                }
             }
         }
+        .milestoneCelebration($celebratedMilestone)
     }
 }
 
@@ -939,6 +1094,14 @@ extension View {
     func newDiveSheet(isPresented: Binding<Bool>) -> some View {
         modifier(NewDiveSheetModifier(isPresented: isPresented))
     }
+}
+
+/// 新增潛水存檔結果（v1.5）。
+struct NewDiveSaveResult {
+    /// 存檔後的手動紀錄總數（含這筆），給評分邀請判斷。
+    let totalManualDives: Int
+    /// 這筆讓編號跨過的門檻（`DiveNumbering.milestones`）；nil＝沒有。
+    let milestone: Int?
 }
 
 // MARK: - Preview

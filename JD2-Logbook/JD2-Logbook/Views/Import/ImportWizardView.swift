@@ -41,6 +41,11 @@ struct ImportWizardView: View {
     /// 暫存最新匯入的潛水 ID，等用戶按「Done」時才觸發 tab 切換
     @State private var pendingHighlightID: PersistentIdentifier? = nil
 
+    /// v1.5 潛水次數里程碑：顯示中的慶祝門檻（nil＝不顯示）。
+    @State private var celebratedMilestone: Int? = nil
+    /// 本次匯入有慶祝 ⇒ 按「完成」時不問評分（與手動新增一致，不消耗本版的評分機會）。
+    @State private var milestoneReachedThisImport = false
+
     private let coordinator = ImportCoordinator(database: DiveLogDatabase.shared)
 
     var body: some View {
@@ -73,6 +78,7 @@ struct ImportWizardView: View {
 
             PremiumAwareAdBanner(adUnitID: AdUnitID.importBanner)
         }
+        .milestoneCelebration($celebratedMilestone)
         .navigationTitle(Text(verbatim: languageManager.localized("Import Dives")))
         #if os(iOS)
         .navigationBarTitleDisplayMode(.large)
@@ -610,6 +616,8 @@ struct ImportWizardView: View {
         var allImported: [DiveLog] = []
         var totalSkipped = 0
         var failures: [ImportFailure] = []
+        let context = DiveLogDatabase.shared.context
+        let previousMax = DiveNumbering.maxNumber(in: DiveNumbering.allDives(in: context))
 
         for (index, file) in tempFiles.enumerated() {
             step = .importing(current: index + 1, total: total, fileName: file.name)
@@ -631,15 +639,24 @@ struct ImportWizardView: View {
             .sorted { $0.dateTime > $1.dateTime }
             .first?.persistentModelID
         step = .success(count: allImported.count, skipped: totalSkipped, failures: failures)
+
+        // v1.5：匯入讓編號跨過門檻 ⇒ 在完成頁上慶祝（第一次匯入不慶祝，規則見 `DiveNumbering.importMilestone`）。
+        if !allImported.isEmpty {
+            let newMax = DiveNumbering.maxNumber(in: DiveNumbering.allDives(in: context))
+            celebratedMilestone = DiveNumbering.importMilestone(previousMax: previousMax, newMax: newMax)
+            milestoneReachedThisImport = celebratedMilestone != nil
+        }
     }
 
     private func resetToReady() {
         // Done 按鈕觸發：先切換 Tab 再重設狀態
         // v1.5：本次有新增潛水 ⇒ 依 `ReviewPromptPolicy` 提出評分請求（同版本最多一次；「Try Again」路徑 count＝0 不會觸發）
-        if case .success(let count, _, _) = step,
+        if case .success(let count, _, _) = step, !milestoneReachedThisImport,
            ReviewPromptPolicy.consume(.importFinished(newDives: count)) {
             requestReview()
         }
+        milestoneReachedThisImport = false
+        celebratedMilestone = nil
         onImportSuccess?(pendingHighlightID)
         pendingHighlightID = nil
         selectedFileLabel = nil

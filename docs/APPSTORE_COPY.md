@@ -70,6 +70,15 @@ logbook,scuba,Tauchlogbuch,duiklogboek,carnet,plongée,inmersiones,buceo,immersi
 
 ---
 
+## What's New — 下一版（🟡 App-lb 2026-12-12 草稿，待 PM 定稿）
+
+On Mac, the Logbook toolbar buttons now stay in place next to the list title instead of shifting when you select a dive or switch to the calendar. Plus minor bug fixes and improvements.
+
+> 草稿依據：`SUBMISSION_CHECK_NEXT.md` 最上段（PM 11/15：What's New 三語要提到工具列修正）；修正內容見 `CHANGELOG.md` [Unreleased]、`docs/debug/2026-12-12-macOS-toolbar-jump.md`。
+> **系統評分邀請刻意不寫**（待 PM 決定）：理由是它不是使用者會主動使用的功能，且出現與否由系統決定（每年最多 3 次），寫了使用者也可能看不到。若 PM 要提，候選句：「You may occasionally be asked to rate the app; you can turn this off in Settings.」——⚠️ 「可在設定關閉」需先查證 iOS／macOS 實際設定路徑再用。
+
+---
+
 ## What's New — v1.4（✅ PM 2026-11-07 定稿）
 
 Search your logbook by dive site, buddy, tags, or notes, and filter dives by gas, dive type, or whether tissue loading is available. Tap a dive's coordinates to jump to it on the map. The dive detail page now shows more of the original data from imported files, such as CNS, PO₂ range, and gas switches. Plus multiple minor bug fixes and improvements.
@@ -198,6 +207,12 @@ JoyDive²，陪你從第一次下水到每一次進階潛水的潛水日誌。
 
 ---
 
+## 版本說明（What's New）— 下一版（🟡 App-lb 2026-12-12 草稿，待 PM 定稿）
+
+Mac 版日誌的工具列按鈕固定在列表標題旁，選取潛水或切換日曆時不再跳動；並修正多項小問題。
+
+---
+
 ## 版本說明（What's New）— v1.4（✅ PM 2026-11-07 定稿）
 
 新增日誌搜尋（潛點、潛伴、標籤、備註）與篩選（氣體、潛水類型、是否有組織負荷）；點潛水的座標可直接跳到地圖；潛水詳細頁可查看更多匯入檔的原始資料，例如 CNS、PO₂ 範圍與換氣紀錄，並修正多項小問題。
@@ -298,6 +313,12 @@ GPS座標から地図上へ自動的にピンをドロップ。これまで訪�
 > ⚠️ 84文字／202 bytes（カンマの後にスペースなし）。上限100——**ASCは文字数で数える（2026-10-10 実測：日本語組は貼り付け後の残り16＝84文字）**。
 > 📜 履歴：v1.2の旧セット（Shearwater／Garmin／Suunto／Subsurface などブランド名）は2026-07-29にリリース後検索されないことが判明。v1.3でPM 2026-10-03の裁示により差し替え済み。
 >   詳細は `docs/KEYWORDS_NEXT_DRAFT.md`。
+
+---
+
+## 新機能（What's New）— 次のバージョン（🟡 App-lb 2026-12-12 草案、PM 確定待ち）
+
+Mac 版のログのツールバーボタンがリストのタイトルの横に固定され、ダイブの選択やカレンダーへの切り替えで位置が変わらなくなりました。そのほか複数の軽微な不具合を修正しました。
 
 ---
 

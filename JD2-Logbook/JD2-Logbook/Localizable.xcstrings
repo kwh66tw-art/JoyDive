@@ -1034,6 +1034,276 @@
         }
       }
     },
+    "Auto Numbering" : {
+      "comment" : "v1.5 dive number (PM 2026-12-12, docs/decisions/D-2026-12-12-潛水編號規格.md). Settings toggle: automatically number scuba dives.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Auto Numbering"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Auto Numbering"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "自動番号付け"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "自動編號"
+          }
+        }
+      }
+    },
+    "Change Only This Dive" : {
+      "comment" : "v1.5 dive number (PM 2026-12-12, docs/decisions/D-2026-12-12-潛水編號規格.md). Button in the dialog shown when the user edits a dive's number: change only this dive.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Change Only This Dive"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Change Only This Dive"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このダイブだけ変更"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "只變更這筆"
+          }
+        }
+      }
+    },
+    "Congratulations!" : {
+      "comment" : "v1.5 dive number (PM 2026-12-12, docs/decisions/D-2026-12-12-潛水編號規格.md). Title of the dive-count milestone card (4, 10, 30, 50, 100, … dives).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Congratulations!"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Congratulations!"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "おめでとうございます！"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "恭喜！"
+          }
+        }
+      }
+    },
+    "Later dives will change by %@." : {
+      "comment" : "v1.5 dive number (PM 2026-12-12, docs/decisions/D-2026-12-12-潛水編號規格.md). Dialog message. %@ = signed difference, e.g. +3 or -2.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Later dives will change by %@."
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Later dives will change by %@."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "以降のダイブ番号が %@ 変わります。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "後續潛水編號將變動 %@。"
+          }
+        }
+      }
+    },
+    "Renumber Later Dives" : {
+      "comment" : "v1.5 dive number (PM 2026-12-12, docs/decisions/D-2026-12-12-潛水編號規格.md). Button in the same dialog: shift the numbers of all later dives (by time) by the same amount.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Renumber Later Dives"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Renumber Later Dives"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "以降のダイブも連動して変更"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "後續潛水依序變動"
+          }
+        }
+      }
+    },
+    "The dive number must be greater than the previous dive (#%lld)." : {
+      "comment" : "v1.5 dive number (PM 2026-12-12, docs/decisions/D-2026-12-12-潛水編號規格.md). Alert when the entered number is not greater than the previous dive's number (numbers increase with time).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The dive number must be greater than the previous dive (#%lld)."
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The dive number must be greater than the previous dive (#%lld)."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ダイブ番号は前のダイブ（#%lld）より大きくしてください。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "潛水編號必須大於前一筆潛水（#%lld）。"
+          }
+        }
+      }
+    },
+    "This number is not lower than the next dive, so later dives must be renumbered." : {
+      "comment" : "v1.5 dive number (PM 2026-12-12, docs/decisions/D-2026-12-12-潛水編號規格.md). Dialog message when only 'Renumber Later Dives' is possible.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This number is not lower than the next dive, so later dives must be renumbered."
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This number is not lower than the next dive, so later dives must be renumbered."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "この番号は次のダイブ以上のため、以降のダイブも変更する必要があります。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "這個編號不小於下一筆潛水，後續潛水必須一起變動。"
+          }
+        }
+      }
+    },
+    "When on, new and imported scuba dives get the next number automatically, and scuba dives without a number are numbered in date order." : {
+      "comment" : "v1.5 dive number (PM 2026-12-12, docs/decisions/D-2026-12-12-潛水編號規格.md). Footer under the Auto Numbering toggle in Settings.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "When on, new and imported scuba dives get the next number automatically, and scuba dives without a number are numbered in date order."
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "When on, new and imported scuba dives get the next number automatically, and scuba dives without a number are numbered in date order."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "オンにすると、追加・読み込みしたスクーバダイブに自動で続き番号が付き、番号のないスクーバダイブには日付順に番号が付きます。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "開啟後，新增與匯入的水肺潛水會自動接續編號；沒有編號的水肺潛水會依日期補上編號。"
+          }
+        }
+      }
+    },
+    "You've reached dive #%lld." : {
+      "comment" : "v1.5 dive number (PM 2026-12-12, docs/decisions/D-2026-12-12-潛水編號規格.md). Body of the milestone card. Uses '#N' to avoid ordinal and plural forms.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You've reached dive #%lld."
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You've reached dive #%lld."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "通算 %lld ダイブを達成しました。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已達成第 %lld 潛。"
+          }
+        }
+      }
+    },
     "°C" : {
       "comment" : "A unit of temperature.",
       "isCommentAutoGenerated" : true,

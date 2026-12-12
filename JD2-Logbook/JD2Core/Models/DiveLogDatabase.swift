@@ -26,7 +26,7 @@ final class DiveLogDatabase {
 
     private init() {
         // 設定 SwiftData schema（v1.4 起版本化，見 `DiveLogSchema.swift`）
-        let schema = Schema(versionedSchema: DiveLogSchemaV1_4.self)
+        let schema = Schema(versionedSchema: DiveLogSchemaV1_5.self)
 
         // 設定 ModelConfiguration
         let modelConfiguration = ModelConfiguration(
@@ -34,6 +34,10 @@ final class DiveLogDatabase {
             isStoredInMemoryOnly: false,  // 持久化到磁碟
             allowsSave: true
         )
+
+        // v1.5 潛水編號：開檔前資料檔已存在＝從舊版升級 ⇒「自動編號」預設關閉；首次安裝預設開啟（只決定一次）。
+        DiveNumbering.resolveAutoNumberingDefault(
+            isUpgrade: FileManager.default.fileExists(atPath: modelConfiguration.url.path))
 
         // 初始化 ModelContainer
         // v1.3（PM 2026-10-04 核准 D2）：原本失敗即 `fatalError` ⇒ 升級失敗的使用者每次開 App 都閃退。
@@ -44,6 +48,7 @@ final class DiveLogDatabase {
             self.modelContainer = container
             self.openError = nil
             Self.migrateLegacySDEZeroWaterTemperature(context: container.mainContext)
+            Self.assignMissingDiveNumbers(context: container.mainContext)
         case .failure(let error):
             self.modelContainer = Self.inMemoryFallback(schema: schema)
             self.openError = error
@@ -107,6 +112,19 @@ final class DiveLogDatabase {
         }
     }
 
+    /// v1.5 潛水編號：沒有編號的水肺紀錄依時間補號（升級後第一次開檔＝全部依時間編 1…N）。
+    /// 每次啟動都跑（不設旗標）：正常情況沒有缺號 ⇒ 不存檔；失敗不影響使用，下次啟動重試。
+    /// 設定「自動編號」關閉 ⇒ 不補號（設定頁打開時會再呼叫一次補齊）。
+    @discardableResult
+    static func assignMissingDiveNumbers(context: ModelContext,
+                                         autoAssign: Bool = DiveNumbering.isAutoNumberingEnabled) -> Int {
+        let changed = DiveNumbering.assignMissing(in: DiveNumbering.allDives(in: context), autoAssign: autoAssign)
+        if changed > 0 {
+            do { try context.save() } catch { print("[DiveNumbering] 補號存檔失敗：\(error)") }
+        }
+        return changed
+    }
+
     // MARK: - CRUD 操作
 
     /// 新增潛水日誌
@@ -123,6 +141,8 @@ final class DiveLogDatabase {
         for diveLog in diveLogs {
             context.insert(diveLog)
         }
+        // v1.5：新紀錄＝目前最大編號＋1，依時間由舊到新（匯入批次內同樣依時間）。
+        DiveNumbering.assignMissing(in: DiveNumbering.allDives(in: context))
         try context.save()
     }
 
@@ -230,8 +250,16 @@ final class DiveLogDatabase {
 
         let existing = try fetchAllDives()
         let (kept, skippedCount) = dedupeBackupEntries(backup.dives, against: existing)
+        // v1.5 潛水編號：資料庫原本沒有任何編號（新裝置還原）⇒ 沿用備份的編號；
+        // 已有編號 ⇒ 還原的紀錄視同新紀錄，接在最大編號之後（避免與既有編號重疊）。
+        let keepBackupNumbers = DiveNumbering.maxNumber(in: existing) == 0
         for entry in kept {
-            context.insert(entry.makeDiveLog())
+            let dive = entry.makeDiveLog()
+            if !keepBackupNumbers { dive.diveNumber = nil }
+            context.insert(dive)
+        }
+        if !kept.isEmpty {
+            DiveNumbering.assignMissing(in: DiveNumbering.allDives(in: context))
         }
 
         if !kept.isEmpty {
