@@ -1,68 +1,42 @@
 # HANDOFF — JD2-Logbook
 
-> 交接文件（固定檔名滾動式）。前一版：`docs/handoff-archive/HANDOFF_2026-11-08.md`（再前：`HANDOFF_2026-11-07.md`）。
+> 交接文件（固定檔名滾動式）。前一版：`docs/handoff-archive/HANDOFF_2026-11-14.md`（再前：`HANDOFF_2026-11-08.md`）。
 
 ## 交接時間
-2026-11-14 更新（11/12 由 /handoff skill 產生；11/14 補試行派工 P4a／P6）
-
-## ⏸ 2026-12-14 早上中斷（PM 關機，下午續）——先讀這段
-
-**已提交（PM 12-14「提交」，未推送）**：潛水編號規則 12-13 補充四（相隔號碼時間順序、改號只推連號到空號、新增填號 >前一筆且 ≤後一筆、留空依日期位置帶號）、列表卡片右上 #N、Mac 編號欄提示改用 `prompt:`。決策檔 `docs/decisions/D-2026-12-12-潛水編號規格.md` 補充四。測試 285/0/1（改 `prompt:` 之前量的；改後只跑了 Mac build）。
-
-**PM 12-14 裁示——12-14 下午已實作並提交（含最大深度 0.0 同改）**：模擬器截圖 `docs/screenshots/2026-12-12_dive-number/12_…`、`13_…`；測試 285/0/1；Mac 已換新 build，Mac 畫面待 PM 目視。原裁示：
-1. 潛水時間改灰字提示：新增時空白顯示灰色 45，沒填存 45；**編輯時清空 ⇒ 不能存檔、游標跳到該欄（PM 選 A）**。`DiveLogEditSheet.swift` `durationMinutes` 需改 `Int?`，連動 `isSaveEnabled`、讀屏標籤、`save()`。
-2. Mac 其他欄位提示一起改：水溫、氣溫、能見度、配重、氣瓶起始／結束壓力（`DiveLogEditSheet.swift` 約 :443–:760 各 `TextField(String("–"), …)`），把提示字移到 `prompt: Text(verbatim: "–")`，第一個參數改 `String("")`。
-
-**已裝機**：iPhone＝12-13 版（已還原 1.4 資料，PM 開始重驗）；Mac `~/Applications/JoyDive² Dev.app`＝含編號 `prompt:` 修正的 build（12-14 換上，執行檔與 build 相同），Mac 編號欄提示**未經 PM 目視確認**。
-**仍未驗證**：大於後一筆的擋存提示框、提示號碼跟日期變動、Mac 畫面。
+2026-12-14（產生方式：/handoff skill，session JD2-lb_CC01）
 
 ## 目前狀態
-- **里程碑**：線上版本 **v1.4（5）iOS＋macOS**（PM 11/07 送審、11/08 通知上架）。下一版未排程。
-  - ⏰ **下一版送審必提醒 PM：iOS 英文關鍵字要改成新組**（1.4 只有 macOS 換新組；`docs/SUBMISSION_CHECK_NEXT.md` 最上段）。
-  - ⚠️ v1.4 送審時 App Review 備註是否已刪掉 v1.2 舊說明——**未知**，下一版建草稿時先看 ASC。
-- **版號**：1.4（5）；下次發布改 6（`CLAUDE.md`「下次發布流程」）。
-- **git**：11/14 PM 在 CC02 說「提交」⇒ 分三筆提交：翻譯 `54c3b8a`（繁中最淺深度＋截圖）、文件 `71a37e9`（本交接、`CLAUDE.md`、`CHANGELOG`、`LOCALIZATION_GUIDE`、`SUBMISSION_CHECK_NEXT`、`handoff-archive/HANDOFF_2026-11-08.md`）、P4a 證據表＋`scripts/commit_gate.sh` `b1e92c4`。PM 說「push」⇒ 已推送（`5b814e5..b1e92c4`，含 11/12 的 `e56ed22`）；Proj-MM_01 以 `ls-remote` 核對遠端＝`b1e92c4`，並獨立重跑 logbook 249／0／1 相符（Fami 記入 F-02 `52a9a8a`）。之後只有本列修正這筆提交。
-- **測試**：`run_tests.sh logbook` **249／0／1**——App-lb（CC02）11/15 以 DiveKit v9.14.0／DiveImportKit v0.9.0 重跑（`RESULT|PASS`、rc=0；唯一 skip＝`PurchasePriceDisplayTests.testPremiumPriceStringIsNilWhenProductNotYetLoaded`），與 11/14（v9.13.0）、總指揮 11/12（v9.12.0）量測相同。
-- **共用層**：DiveKit **v9.14.0**（`3244a7e`，11/15 打 tag，**本 session 未收到通知**，是 commit_gate 版本同步攔下才發現）、DiveImportKit **v0.9.0**（11/15 `describe --tags` 核對；`CLAUDE.md:13` 11/15 經 PM 同意改 v9.14.0）。
+- **里程碑**：線上 **v1.4（5）** iOS＋macOS。**v1.5 開發中**（未排程送審）：評分邀請、macOS 工具列固定、潛水編號＋里程碑慶祝＋自動編號設定、列表卡片 #N、新增頁灰字提示。細節 `CHANGELOG.md` [Unreleased]；送審前待辦 `docs/SUBMISSION_CHECK_NEXT.md` 最上段。
+- **git**：v1.5 程式 `f777124`、`21d64f8`、`f415cba`；本交接＋CHANGELOG＋送審檢查為最後一筆文件提交（PM 12-14「補 CHANGELOG，然後推送」）。推送狀態以 `git log origin/main..HEAD` 為準。
+- **測試**：`run_tests.sh logbook` **285／0／1**（12-14，唯一 skip＝StoreKit 價格測試）。
+- **共用層**：DiveKit **v9.21.0**、DiveImportKit **v0.10.0**（12-14 `describe --tags` 核對，與 `CLAUDE.md` 一致）。
+- **版號**：產物仍 1.4（5）；v1.5 送審時改 1.5（6）。
+- **裝機**：
+  - PM iPhone 16（`00008140-000128310C22801C`）：12-13 版 Debug，資料已還原 1.4 備份（70 筆，hash 讀回相符）。**未含 12-14 灰字提示修改**——要驗 12-14 項目須重裝。
+  - PM Mac：`~/Applications/JoyDive² Dev.app`＝12-14 最新 build（含所有灰字提示）；Mac 資料是 PM 正式資料（已被 Dev 版遷移成 V1_5、有編號）。
+  - 備份：`~/Desktop/JD2-Logbook-backup-20261213/`（iPhone 與 Mac 的 1.4 原始資料）。
 
-## 11/08–11/12 完成
-- 11/08 v1.4 上架：`CLAUDE.md` 狀態、`CHANGELOG` [v1.4.0]、`SUBMISSION_CHECK_NEXT`、交接同步（`231b4f7`，已推送）。
-- Kit 版號三次跟進（總指揮通知、PM 每次在本 session 同意）：v9.10.0／v0.9.0（`9573cba`）→ v9.11.0（`929cd62`）→ v9.12.0（`5b814e5`），皆已推送。App-lb 不需改程式（總指揮說明：v9.11.0 模式切換閘門、v9.12.0 自由潛水警報，Logbook 不呼叫；**App-lb 未自讀 Kit 程式碼確認**）。
-- 11/12 日文「Dive Time」ダイブタイム → 潜水時間（`e56ed22`；細節 `CHANGELOG.md` [Unreleased]）。iOS 詳細頁已截圖；編輯頁、地圖潛點頁、macOS 未看（`SUBMISSION_CHECK_NEXT` 有一列）。
-- 11/13 繁中「Ceiling」上限深度 → 最淺深度（總指揮通知、PM 同意；細節 `CHANGELOG.md` [Unreleased]）。
-- 新規則記入 `docs/LOCALIZATION_GUIDE.md`「用詞規範（日文）」：日文潛水術語以 Type6 日文原生手冊為第一參考（家族 decisions 11/12）。
-
-## 11/14 試行派工（Proj-MM_01，決策 `_App管理/decisions/D-2026-11-14-問題分析能力試行.md`）
-- **P4a 對外宣稱稽核**（唯讀）：`docs/reports/R-2026-11-14-P4a對外宣稱證據表.md`（11/14 提交時名為 `docs/P4a_對外宣稱證據表_2026-11-14.md`，11/15 PM 裁示改名歸檔）。50 列：相符 36／部分 5／未驗證 9／不符 0；總指揮獨立重跑驗收通過。
-  - 交 PM 裁示（未改對外文字）：**P23** 隱私政策「刪 App 即刪所有資料」未涵蓋使用者自行匯出的 JSON 備份；**A19** v1.4 What's New「依潛伴／標籤搜尋」只對匯入資料有效（手動紀錄無此欄位）。
-  - 列入 P4b（下次送審閘門化）：entitlements 不得出現 iCloud（SwiftData `cloudKitDatabase` 預設 `.automatic`，現在只因沒權限才不同步）。
-- **P6 閘門進 repo**：`scripts/commit_gate.sh`（未提交）。實測：
-  | 情境 | 結果 |
-  |---|---|
-  | 不帶參數 | 印用法，rc=2 |
-  | `--selftest` | `clean=0 tracked_fake=1 untracked_fake=1 out_of_scope=0`、SELFTEST_CAUGHT，rc=0 |
-  | 正式（本 repo 未提交檔） | 機敏 0；版本同步 ❌（`CLAUDE.md:13` 仍寫 v9.12.0）⇒ GATE_FAIL rc=1——正確紅燈 |
-  | 找不到 `_JD2-family/scripts`（scratchpad 臨時 git repo 放腳本複本，上層無家族目錄） | `INVALID：找不到 …/check_doc_version_sync.sh`，rc=3 |
-- **守衛自測已做（11/14 CC02）**：`JD2_HARNESS_SELFTEST=1 swift test --help` 被 `fleet-guard-dispatch.sh` 擋下、未執行；`_JD2-family/.harness-events.log` 末行 `2026-11-14 19:09:11	selftest-hook-raw-test`。已回報 Proj-MM_01。
-- **DiveKit v9.13.0**（`874a28c`，總指揮 11/14 通知；自潛相關，Logbook 249／0／1 不變——總指揮量測，App-lb 未重跑）：11/14 PM 在 CC02 同意 ⇒ `CLAUDE.md:13` 已改 v9.13.0 並寫入 App-lb 重跑的 249／0／1（未提交）。
-
-## 進行中的決策／排隊（尚未定案或送審後）
-- **送審後**：介面強調色原則落地（家族 `decisions/2026-11-05_App介面強調色使用原則.md` §四；`docs/KNOWN_ISSUES.md` 有一列）——資料數值／圖示改 `.primary`／`.secondary`、地圖未選中圖釘與選中區分、氣體標籤不用強調色；**剖面圖藍色維持**；強調色維持系統藍（品牌薄荷綠白底 2.05:1，不採用）。
-- **送審後**：非潛水通用詞全掃（Apple 標準翻譯）——總指揮排程。
-- **送審後**：「Dive Logbook」等共用詞與 App-u 統一（總指揮轉 App-u）。
-- 待查證清單 #10–#12（稽核未附出處斷言、14 語母語審稿以外的實機排版、地圖副標實機目視）——非阻斷。
-- 「一個潛點一根圖釘」、F17／F21、Diving Log 舊備註 RTF 殘留：同前版（未排程／不自動清理）。
-- 隱私／廣告：程式送出的廣告請求未設定非個人化（`AdBannerView.swift:37` `Request()`），GDPR／UMP 同意流程延下一版（`docs/KNOWN_ISSUES.md`）——做的時候一併決定是否明確要求非個人化廣告，並回頭更新隱私政策。
-- 關鍵字：v1.4 新組上架 1–2 個月後看 ASC 分析的搜尋來源；要更準需 Apple Search Ads 關鍵字熱門度。
-- 可選：Premium 頁「Close」、說明頁「Done」比照 HIG 改 ✕／✓——PM 未裁示。
+## 進行中的決策（尚未定案）
+- **留空／匯入／改回水肺依日期位置帶號**：12-13 由 PM 例子推論（取代 12-12 (b)「最大號＋1」），已告知 PM、未得明確同意。若 PM 要回到「最大號＋1」：改 `DiveNumbering.assignMissing`、`suggestedNumber`，測試 `testPMExampleOlderNewDiveTakesPositionAndPushesLater`、`testImportBatchInterleavedKeepsOrder`。
+- 編輯時清空潛水時間那一刻，出水時間顯示等於入水時間（存不進去）——是否改顯示「–」，PM 未回覆。
+- What's New v1.5 是否寫潛水編號／評分邀請；P23／A19 措辭；iOS 英文關鍵字——都在 `SUBMISSION_CHECK_NEXT.md` 最上段。
 
 ## 下一步（按順序）
-1. ~~改 `CLAUDE.md:13`、三筆提交、推送、回報總指揮~~（11/14 CC02 完成，總指揮驗收結案）。之後文件登錄表 v1.10.3 補登（`de3de8d`，已推送）。
-   未結（Proj-MM_01 已轉交 JD2-Fami_01 彙整）：PM 裁示 P23／A19 措辭——**PM 11/15：下一版上架前再決定**，已列入 `docs/SUBMISSION_CHECK_NEXT.md` 最上段；~~Q-06 P4a 改名~~（11/15 PM 裁示，已改為 `docs/reports/R-2026-11-14-P4a對外宣稱證據表.md`）；家族 F-01 App-lb 段落過時（家族層文件，不是本 repo 改）。
-2. 等總指揮派工：強調色原則落地、通用詞全掃、與 App-u 統一共用詞；下一版 GDPR／UMP。
-3. 下一版開工時：先讀 `docs/SUBMISSION_CHECK_NEXT.md` 最上段（iOS 關鍵字、日文潜水時間補驗）。
+1. 推送後回報家族總指揮 JD2-Fami_03（commit 範圍、285/0/1、未驗證項）。
+2. PM 真機重驗（`SUBMISSION_CHECK_NEXT.md`「潛水編號＋自動編號設定：PM 真機重驗」列）；iPhone 要驗 12-14 項目前先重裝最新 build（`xcrun devicectl device install app`），**重裝不會動資料**。
+3. 補驗：大於後一筆的擋存提示框、灰字號碼隨入水時間更新（模擬器可做）；iPhone SE 版面。
+4. v1.5 新字串補其餘 15 語草稿（`needs_review`，PM 審）。
+5. 送審前：版號 1.5（6）、What's New 定稿、iOS 關鍵字。
 
 ## 陷阱提醒（精簡；細節與真實案例見前幾版歸檔）
+
+**12-13／12-14 新增**
+- 使用者沒有備份 UI（`SettingsView.swift` `showBackupSection = false`）⇒ 真機資料備份：iOS 用 `xcrun devicectl device copy from --domain-type appDataContainer --domain-identifier com.jd2logbook.JD2-Logbook`（需裝的是開發簽章版），macOS 複製 `~/Library/Containers/com.jd2logbook.JD2-Logbook`。還原用 `copy to`，讀回比 SHA-256。
+- Mac 的 App Store 版 `/Applications/JoyDive².app` 屬 root、換不掉 ⇒ Debug 版裝在 `~/Applications/JoyDive² Dev.app`（與正式版同一個 container）。替換前 `pgrep` 確認沒在執行，換完 `diff -rq Contents/MacOS` 對 build 產物。
+- macOS 分組表單：`TextField` 第一個參數是欄位標籤，不是提示字 ⇒ 灰字一律放 `prompt:`（iOS 兩者都會顯示成提示，所以只在 Mac 露餡）。
+- 拷出來的 SQLite 用 `sqlite3 'file:…?immutable=1'` 或連同 -wal／-shm 一起複製再讀，否則「unable to open database file」。
+- 模擬器工具的 `text` 會被「允許貼上」擋下 ⇒ 點螢幕鍵盤的數字鍵輸入。
+
 **流程／閘門**
 - 提交前跑 bash 閘門（`bash -euo pipefail`）：機敏掃描附對照樣本＋`check_doc_version_sync.sh`；逐檔 `git add`；零命中的 grep 用 `{ grep … || true; }`。zsh 不拆 `$var`、會展開 `--include=*.swift`、沒有 `PIPESTATUS` ⇒ 一律寫成腳本檔用 bash 跑（內嵌引號易壞）。
 - 提交前故障注入只能手動（`inject.sh` 要乾淨工作樹）：恰好命中 1 次、備份＋SHA 還原、`run_tests.sh --only`；FAIL 但 failed=0／無 RESULT 一律 ABORT。只測判斷函式會漏掉呼叫路徑。
@@ -120,5 +94,10 @@
 - macOS：`~/Library/Containers/com.jd2logbook.JD2-Logbook.audit`（104 筆）。
 - 截圖：`docs/screenshots/` 下各 v1.4 資料夾；11/05 多語版面 `v1.4-L10N-layout/01`–`25`。11/07 上架截圖 `v1.4-appstore-iphone-6.9/`、`v1.4-appstore-mac-1280x800/`（三語）。11/12 日文潜水時間 `2026-11-12_ja-dive-time/`（`JD2-LB-Shots`，已關機）。
 
+## 專用模擬器與測試資料（可刪）
+- iOS：`JD2-verify iPhone 17 iOS26.2`（`5341D41C-1DB1-43B9-8817-4FAA74962F66`，12-12 起潛水編號驗證用；自動編號開、#10–#15、12-14 新增 #15 一筆測試）。其餘同前版：`JD2-LB-Audit`、`JD2-LB-B1-SE`、`JD2-LB-FreshInstall`、`JD2-LB-UpgradeTest`、`JD2-LB-Upgrade-v10／v12／v13`、`JD2-LB-Shots`。
+- macOS：`~/Library/Containers/com.jd2logbook.JD2-Logbook.audit`。
+- 截圖：`docs/screenshots/2026-12-12_dive-number/`（01–13）、`2026-12-12_review-prompt/`、`2026-12-12_macOS-toolbar-fix/`、`2026-12-12_term-recheck/`。
+
 ## 開場指令建議（給下一個 session）
-先讀本檔與 `docs/SUBMISSION_CHECK_NEXT.md` 最上段；`git status`／`git log origin/main..HEAD` 確認推送狀態；`git -C /Users/kevin/Documents/AppProject/_JD2-family/<Kit> describe --tags` 對照 v9.14.0／v0.9.0（不同就是 Kit 又升了，更新 `CLAUDE.md` 要 PM 同意）；跑 `run_tests.sh logbook` 對照 **249／0／1**。
+先讀本檔、`docs/decisions/D-2026-12-12-潛水編號規格.md`（含補充四）、`docs/SUBMISSION_CHECK_NEXT.md` 最上段；`git status`／`git log origin/main..HEAD`；兩個 Kit `describe --tags` 對照 v9.21.0／v0.10.0；`bash /Users/kevin/Documents/AppProject/_JD2-family/scripts/run_tests.sh logbook` 對照 **285／0／1**。
