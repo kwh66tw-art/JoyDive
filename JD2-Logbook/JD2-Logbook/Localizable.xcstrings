@@ -1124,38 +1124,38 @@
         }
       }
     },
-    "Later dives will change by %@." : {
-      "comment" : "v1.5 dive number (PM 2026-12-12, docs/decisions/D-2026-12-12-潛水編號規格.md). Dialog message. %@ = signed difference, e.g. +3 or -2.",
+    "Consecutive later dives will change by %@. Numbers after a gap stay the same." : {
+      "comment" : "v1.5 dive number (PM 2026-12-12; gap rule PM 2026-12-13, docs/decisions/D-2026-12-12-潛水編號規格.md). Dialog message. %@ = signed difference, e.g. +3 or -2.",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Later dives will change by %@."
+            "value" : "Consecutive later dives will change by %@. Numbers after a gap stay the same."
           }
         },
         "en-GB" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Later dives will change by %@."
+            "value" : "Consecutive later dives will change by %@. Numbers after a gap stay the same."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "以降のダイブ番号が %@ 変わります。"
+            "value" : "以降の連番のダイブ番号が %@ 変わります。空き番号より後は変わりません。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "後續潛水編號將變動 %@。"
+            "value" : "後續連號的潛水編號將變動 %@，空號之後不變。"
           }
         }
       }
     },
     "Renumber Later Dives" : {
-      "comment" : "v1.5 dive number (PM 2026-12-12, docs/decisions/D-2026-12-12-潛水編號規格.md). Button in the same dialog: shift the numbers of all later dives (by time) by the same amount.",
+      "comment" : "v1.5 dive number (PM 2026-12-12, docs/decisions/D-2026-12-12-潛水編號規格.md). Button in the same dialog: shift the consecutive later dives (by time) by the same amount, stopping at the first gap in numbering (PM 2026-12-13).",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
@@ -1180,6 +1180,36 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "後續潛水依序變動"
+          }
+        }
+      }
+    },
+    "The dive number cannot be greater than the next dive (#%lld)." : {
+      "comment" : "v1.5 dive number (PM 2026-12-13, docs/decisions/D-2026-12-12-潛水編號規格.md). Alert when a new dive's number is greater than the number of the next dive by time (smaller numbers must be earlier).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The dive number cannot be greater than the next dive (#%lld)."
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The dive number cannot be greater than the next dive (#%lld)."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ダイブ番号は次のダイブ（#%lld）より大きくできません。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "潛水編號不能大於後一筆潛水（#%lld）。"
           }
         }
       }

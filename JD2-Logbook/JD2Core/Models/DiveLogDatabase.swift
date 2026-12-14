@@ -141,7 +141,7 @@ final class DiveLogDatabase {
         for diveLog in diveLogs {
             context.insert(diveLog)
         }
-        // v1.5：新紀錄＝目前最大編號＋1，依時間由舊到新（匯入批次內同樣依時間）。
+        // v1.5：新紀錄依時間位置編號、撞號的往後推到空號為止（PM 2026-12-13；見 `DiveNumbering.assignMissing`）。
         DiveNumbering.assignMissing(in: DiveNumbering.allDives(in: context))
         try context.save()
     }

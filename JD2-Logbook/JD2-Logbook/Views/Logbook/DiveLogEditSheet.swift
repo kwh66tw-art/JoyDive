@@ -40,7 +40,20 @@ struct DiveLogEditSheet: View {
     @State private var maxDepthMeters: Double?
     /// 0＝未填（0 m 不是有效潛水深度，見下方 `isSaveEnabled`）。
     private var maxDepth: Double { maxDepthMeters ?? 0 }
-    @State private var durationMinutes: Int     // 儲存為整數分鐘（精度足夠手動輸入）
+    /// 欄位輸入（整數分鐘，精度足夠手動輸入）。nil＝空白。
+    /// PM 2026-12-14：新增時空白顯示灰字 45、沒填就存 45；編輯時清空 ⇒ 不能存檔、游標跳回此欄。
+    @State private var durationInput: Int?
+    /// 新增空白時採用的潛水時間（分鐘）。本專案決定：沿用 v1.0 起的預填值 45，只是改成灰字提示。
+    private static let defaultNewDurationMinutes = 45
+    private var modeIsNew: Bool {
+        if case .new = mode { return true }
+        return false
+    }
+    /// 實際採用的分鐘數。0＝編輯時被清空（未填，`isSaveEnabled` 擋存檔）。
+    private var durationMinutes: Int {
+        if let durationInput { return durationInput }
+        return modeIsNew ? Self.defaultNewDurationMinutes : 0
+    }
     /// 編輯：原始潛水時間（秒）。分鐘數沒改 ⇒ 存檔保留原秒數，不截成整分鐘
     /// （PM 2026-10-10「保留輸入值不更改」；原本 4674 s 只要按儲存就變 4620 s，出水時間與水面間隔跟著變）。
     private let originalDiveTimeSeconds: Int?
@@ -111,7 +124,7 @@ struct DiveLogEditSheet: View {
     @State private var cylinderEndPressure: Double?
 
     // MARK: - 潛水編號（v1.5，`DiveNumbering`）
-    /// 目前輸入的編號；nil＝空白。新增模式空白＝存檔時自動帶最大編號＋1（(b)）；
+    /// 目前輸入的編號；nil＝空白。新增模式空白＝存檔時依時間位置自動帶號（`DiveNumbering.assignMissing`，PM 2026-12-13）；
     /// 新增時手動填 ⇒ 撞到後面連續的編號就往後推、遇空號即停（PM 2026-12-12 補充，`DiveNumbering.insert`）。
     @State private var diveNumber: Int?
     private let originalDiveNumber: Int?
@@ -121,7 +134,7 @@ struct DiveLogEditSheet: View {
     /// 編號不合法時的提示文字（前一筆／下一筆編號已填入）。
     @State private var invalidNumberMessage = ""
     @State private var showsNumberInvalid = false
-    /// 新增模式欄位的提示值：目前最大編號＋1（留空時存檔會用這個）。
+    /// 新增模式欄位的提示值：入水時間之前的最大編號＋1（留空時存檔會用這個；`DiveNumbering.suggestedNumber`）。
     @State private var autoNumberHint: Int?
 
     // MARK: Keyboard Focus (Tab / Shift+Tab 導覽)
@@ -144,7 +157,7 @@ struct DiveLogEditSheet: View {
             // 表面等於沒下潛），沿用既有 isSaveEnabled（maxDepth > 0）擋掉未填就存檔，
             // 不會把假的英制換算數字（原本 18.0m→59.1ft）誤植成使用者沒填過的資料。
             _maxDepthMeters     = State(initialValue: nil)
-            _durationMinutes    = State(initialValue: 45)
+            _durationInput      = State(initialValue: nil)
             originalDiveTimeSeconds = nil
             _diveNumber         = State(initialValue: nil)
             originalDiveNumber  = nil
@@ -189,7 +202,7 @@ struct DiveLogEditSheet: View {
         case .edit(let dive):
             _location           = State(initialValue: dive.location)
             _maxDepthMeters     = State(initialValue: dive.maxDepth > 0 ? dive.maxDepth : nil)
-            _durationMinutes    = State(initialValue: max(1, dive.diveTimeSeconds / 60))
+            _durationInput      = State(initialValue: max(1, dive.diveTimeSeconds / 60))
             originalDiveTimeSeconds = dive.diveTimeSeconds
             _diveNumber         = State(initialValue: dive.diveNumber)
             originalDiveNumber  = dive.diveNumber
@@ -346,7 +359,10 @@ struct DiveLogEditSheet: View {
                                 .foregroundStyle(.primary)
                             Spacer()
                             Text(verbatim: "#").foregroundStyle(.secondary)
-                            TextField(autoNumberHint.map(String.init) ?? "", value: $diveNumber, format: .number.grouping(.never))
+                            // 灰字提示要放在 `prompt:`：macOS 分組表單把第一個參數當欄位標籤（被 labelsHidden 藏掉），
+                            // 不當提示文字——2026-12-14 PM 回報 Mac 編號欄沒有提示；同表單水溫「–」在 Mac 也沒出現，同一原因。
+                            TextField(String(""), value: $diveNumber, format: .number.grouping(.never),
+                                      prompt: autoNumberHint.map { Text(verbatim: String($0)) })
                                 .labelsHidden()
                                 #if os(iOS)
                                 .keyboardType(.numberPad)
@@ -385,8 +401,9 @@ struct DiveLogEditSheet: View {
                         Text(languageManager.localized("Dive Time"))
                             .foregroundStyle(.primary)
                         Spacer()
-                        TextField(String("45"), value: $durationMinutes,
-                                  format: .number)
+                        TextField(String(""), value: $durationInput,
+                                  format: .number,
+                                  prompt: modeIsNew ? Text(verbatim: String(Self.defaultNewDurationMinutes)) : nil)
                             .labelsHidden()
                             #if os(iOS)
                             .keyboardType(.numberPad)
@@ -440,8 +457,9 @@ struct DiveLogEditSheet: View {
                         Text(verbatim: languageManager.localized("Max Depth")).foregroundStyle(.primary)
                             + Text(" *").foregroundStyle(.red)
                         Spacer()
-                        TextField(String("0.0"), value: maxDepthDisplay,
-                                  format: .number.precision(.fractionLength(1)))
+                        TextField(String(""), value: maxDepthDisplay,
+                                  format: .number.precision(.fractionLength(1)),
+                                  prompt: Text(verbatim: "0.0"))
                             .labelsHidden()
                             #if os(iOS)
                             .keyboardType(.decimalPad)
@@ -465,8 +483,9 @@ struct DiveLogEditSheet: View {
                         Text(verbatim: languageManager.localized("Water Temp"))
                             .foregroundStyle(.primary)
                         Spacer()
-                        TextField(String("–"), value: waterTemperatureDisplay,
-                                  format: .number.precision(.fractionLength(1)))
+                        TextField(String(""), value: waterTemperatureDisplay,
+                                  format: .number.precision(.fractionLength(1)),
+                                  prompt: Text(verbatim: "–"))
                             .labelsHidden()
                             #if os(iOS)
                             .keyboardType(.decimalPad)
@@ -583,9 +602,10 @@ struct DiveLogEditSheet: View {
                         Text(languageManager.localized("Air Temperature"))
                             .foregroundStyle(.primary)
                         Spacer()
-                        TextField(String("–"),
+                        TextField(String(""),
                                   value: airTemperatureDisplay,
-                                  format: .number.precision(.fractionLength(1)))
+                                  format: .number.precision(.fractionLength(1)),
+                                  prompt: Text(verbatim: "–"))
                             .labelsHidden()
                             #if os(iOS)
                             .keyboardType(.decimalPad)
@@ -626,9 +646,10 @@ struct DiveLogEditSheet: View {
                         Text(languageManager.localized("Visibility"))
                             .foregroundStyle(.primary)
                         Spacer()
-                        TextField(String("–"),
+                        TextField(String(""),
                                   value: visibilityDisplay,
-                                  format: .number.precision(.fractionLength(1)))
+                                  format: .number.precision(.fractionLength(1)),
+                                  prompt: Text(verbatim: "–"))
                             .labelsHidden()
                             #if os(iOS)
                             .keyboardType(.decimalPad)
@@ -678,8 +699,9 @@ struct DiveLogEditSheet: View {
                         Text(languageManager.localized("Weight"))
                             .foregroundStyle(.primary)
                         Spacer()
-                        TextField(String("–"), value: weightTotalDisplay,
-                                  format: .number.precision(.fractionLength(1)))
+                        TextField(String(""), value: weightTotalDisplay,
+                                  format: .number.precision(.fractionLength(1)),
+                                  prompt: Text(verbatim: "–"))
                             .labelsHidden()
                             #if os(iOS)
                             .keyboardType(.decimalPad)
@@ -721,8 +743,9 @@ struct DiveLogEditSheet: View {
                         Text(languageManager.localized("Start Pressure"))
                             .foregroundStyle(.primary)
                         Spacer()
-                        TextField(String("–"), value: cylinderStartPressureDisplay,
-                                  format: .number.precision(.fractionLength(0)))
+                        TextField(String(""), value: cylinderStartPressureDisplay,
+                                  format: .number.precision(.fractionLength(0)),
+                                  prompt: Text(verbatim: "–"))
                             .labelsHidden()
                             #if os(iOS)
                             .keyboardType(.numberPad)
@@ -749,8 +772,9 @@ struct DiveLogEditSheet: View {
                         Text(languageManager.localized("End Pressure"))
                             .foregroundStyle(.primary)
                         Spacer()
-                        TextField(String("–"), value: cylinderEndPressureDisplay,
-                                  format: .number.precision(.fractionLength(0)))
+                        TextField(String(""), value: cylinderEndPressureDisplay,
+                                  format: .number.precision(.fractionLength(0)),
+                                  prompt: Text(verbatim: "–"))
                             .labelsHidden()
                             #if os(iOS)
                             .keyboardType(.numberPad)
@@ -847,12 +871,9 @@ struct DiveLogEditSheet: View {
         } message: {
             Text(verbatim: invalidNumberMessage)
         }
-        .onAppear {
-            // 設定「自動編號」關閉 ⇒ 不提示（留空就是沒有編號）。
-            if case .new = mode, autoNumbering {
-                autoNumberHint = DiveNumbering.maxNumber(in: DiveNumbering.allDives(in: modelContext)) + 1
-            }
-        }
+        .onAppear { updateAutoNumberHint() }
+        // 提示依入水時間的位置計算（PM 2026-12-13），改日期／時間要跟著更新。
+        .onChange(of: entryTime) { updateAutoNumberHint() }
         #if !os(iOS)
         // macOS：約束 sheet 尺寸，避免 Form 被撐到整個視窗寬度導致版面崩潰
         .frame(minWidth: 460, idealWidth: 520, maxWidth: 560,
@@ -865,7 +886,7 @@ struct DiveLogEditSheet: View {
     /// 編號選項的說明：只有「後續依序變動」可選時，說明為什麼不能只改這筆。
     private var numberDialogMessage: String {
         let delta = (diveNumber ?? 0) - (originalDiveNumber ?? 0)
-        let shift = String(format: languageManager.localized("Later dives will change by %@."), locale: languageManager.locale,
+        let shift = String(format: languageManager.localized("Consecutive later dives will change by %@. Numbers after a gap stay the same."), locale: languageManager.locale,
                            delta > 0 ? "+\(delta)" : "\(delta)")
         if numberOptions.contains(.onlyThis) { return shift }
         return languageManager.localized("This number is not lower than the next dive, so later dives must be renumbered.") + "\n" + shift
@@ -874,6 +895,12 @@ struct DiveLogEditSheet: View {
     /// 編輯存檔時是否寫入氣體：使用者動過氣體、氣體沒鎖、且模式是水肺（自由潛水／浮潛不寫氣體）。
     private var gasWillBeWritten: Bool {
         gasEdited && !gasLocked && diveMode == .scuba
+    }
+
+    /// 新增頁編號欄灰字提示。設定「自動編號」關閉 ⇒ 不提示（留空就是沒有編號）。
+    private func updateAutoNumberHint() {
+        guard case .new = mode, autoNumbering else { return }
+        autoNumberHint = DiveNumbering.suggestedNumber(at: entryTime, in: DiveNumbering.allDives(in: modelContext))
     }
 
     private func showInvalidNumber(previous: Int) {
@@ -902,6 +929,10 @@ struct DiveLogEditSheet: View {
                 performSave(numberOption: nil)
             case .notAbovePrevious(let previous):
                 showInvalidNumber(previous: previous)
+            case .aboveNext(let next):
+                invalidNumberMessage = String(format: languageManager.localized("The dive number cannot be greater than the next dive (#%lld)."),
+                                              locale: languageManager.locale, next)
+                showsNumberInvalid = true
             }
             return
         }
@@ -975,7 +1006,7 @@ struct DiveLogEditSheet: View {
 
             let previousMax = DiveNumbering.maxNumber(in: DiveNumbering.allDives(in: modelContext))
             modelContext.insert(dive)
-            // 手動填的編號已在 `save()` 檢查過；撞號往後推到空號為止。空白 ⇒ `assignMissing` 帶最大編號＋1（(b)）。
+            // 手動填的編號已在 `save()` 檢查過；撞號往後推到空號為止。空白 ⇒ `assignMissing` 依時間位置帶號（PM 2026-12-13）。
             let all = DiveNumbering.allDives(in: modelContext)
             if dive.diveModeValue == .scuba, let diveNumber {
                 DiveNumbering.insert(number: diveNumber, for: dive, existing: all)
@@ -1033,7 +1064,7 @@ struct DiveLogEditSheet: View {
             dive.cylinderEndPressure = cylinderEndPressure
 
             dive.updatedAt = Date()
-            // 模式改成自由潛水／浮潛 ⇒ 清掉編號；改回水肺 ⇒ 接在最大編號之後（不重排其他紀錄）。
+            // 模式改成自由潛水／浮潛 ⇒ 清掉編號；改回水肺 ⇒ 依時間位置帶號，撞號的往後推到空號為止。
             DiveNumbering.assignMissing(in: DiveNumbering.allDives(in: modelContext))
         }
 

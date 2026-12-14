@@ -211,7 +211,7 @@ final class DiveLog {
     /// 潛水編號（Dive #）。v1.5（PM 2026-12-12，`docs/decisions/D-2026-12-12-潛水編號規格.md`）。
     /// - 只有水肺紀錄有編號（Q7）；自由潛水／浮潛一律 nil。
     /// - 依時間由舊到新、原則連續、允許跳號（Q3）；刪除不補號（Q4）。
-    /// - 新紀錄（匯入／手動）＝目前最大編號＋1（(b)）；規則集中在 `DiveNumbering`。
+    /// - 新紀錄（匯入／手動）依時間位置編號（PM 2026-12-13 修正 (b)）；規則集中在 `DiveNumbering`。
     /// - 匯入檔自帶的編號不寫這裡，只留在 `importExtrasJSON` 的 `diveNumber`（(c)）。
     /// optional：遷移後舊紀錄一律 nil，首次開檔由 `DiveNumbering.assignMissing` 依時間補號。
     var diveNumber: Int?

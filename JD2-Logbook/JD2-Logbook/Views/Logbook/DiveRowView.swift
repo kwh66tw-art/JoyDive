@@ -11,6 +11,8 @@ struct DiveRowView: View {
 
     // v1.2 #4：公制／英制單位系統，儲存值永遠是公制，這裡只負責顯示層換算。
     @AppStorage(UnitSystem.storageKey) private var unitSystem = UnitSystem.metric
+    /// v1.5 潛水編號：設定「自動編號」關閉時整個編號都不顯示（同詳細頁、編輯頁）。
+    @AppStorage(DiveNumbering.autoNumberingKey) private var autoNumbering = DiveNumbering.autoNumberingDefault
 
     // ⚠️ languageManager.localized(_:) 而非 String(localized:)：這裡回傳的是 String
     // （餵給 accessibility label 等），String(localized:) 讀系統 Locale，語言切換後
@@ -63,6 +65,18 @@ struct DiveRowView: View {
             diveInfo
 
             Spacer(minLength: 0)
+
+            // ── 右上：潛水編號（PM 2026-12-13「LIST 卡片右上方也加個編號」）──
+            // 放在同一個 HStack 裡而不是 overlay：地點過長時由地點截斷，不會蓋到編號。
+            if let numberText {
+                Text(verbatim: numberText)
+                    .font(.subheadline.weight(.semibold).monospacedDigit())
+                    .foregroundStyle(.tint)
+                    .lineLimit(1)
+                    .fixedSize()
+                    .padding(.leading, 8)
+                    .frame(maxHeight: .infinity, alignment: .top)
+            }
         }
         .padding(12)
         .background(
@@ -181,9 +195,17 @@ struct DiveRowView: View {
 
     // MARK: - Accessibility
 
+    /// 「#N」；自動編號關閉或沒有編號（自由潛水／浮潛）＝nil，不佔位。
+    private var numberText: String? {
+        guard autoNumbering, let number = dive.diveNumber else { return nil }
+        return "#\(number)"
+    }
+
     private var accessibilityDescription: String {
         let dateStr = languageManager.dateFormatter(dateStyle: .medium).string(from: dive.dateTime)
-        return "\(dateStr), \(locationText), \(unitSystem.formatDepth(dive.maxDepth, locale: languageManager.locale)), \(durationText)"
+        let base = "\(dateStr), \(locationText), \(unitSystem.formatDepth(dive.maxDepth, locale: languageManager.locale)), \(durationText)"
+        guard autoNumbering, let number = dive.diveNumber else { return base }
+        return "\(languageManager.localized("Dive Number")) \(number), \(base)"
     }
 }
 

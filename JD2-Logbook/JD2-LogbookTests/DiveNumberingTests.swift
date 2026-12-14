@@ -31,19 +31,31 @@ final class DiveNumberingTests: XCTestCase {
         XCTAssertEqual(numbers(dives), [1, 2, 3])
     }
 
-    /// (b) 新紀錄＝最大編號＋1，即使時間比既有紀錄早（補登舊潛水）。
-    func testNewDiveGetsMaxPlusOneEvenIfOlder() {
-        let dives = [dive(5, 1), dive(6, 2), dive(1)]
+    /// 新紀錄依時間位置編號（PM 2026-12-13 修正 (b)）：補登較早的潛水 ⇒ 前一筆＋1，後面撞號的往後推。
+    /// PM 逐字例：既有 #10（1/10）、#11（2/10），補 1/15 ⇒ #11，原 2/10 的 #11 ⇒ #12，連號依序推到空號為止。
+    func testPMExampleOlderNewDiveTakesPositionAndPushesLater() {
+        let dives = [dive(10, 10), dive(41, 11), dive(50, 12), dive(60, 20), dive(15)]
+        XCTAssertEqual(DiveNumbering.suggestedNumber(at: dives[4].dateTime, in: dives), 11)
         DiveNumbering.assignMissing(in: dives, autoAssign: true)
-        XCTAssertEqual(dives[2].diveNumber, 3)
+        XCTAssertEqual(numbers(dives), [10, 11, 12, 13, 20])
+        XCTAssertEqual(dives[4].diveNumber, 11)
     }
 
-    /// 匯入批次：多筆新紀錄依時間接在最大編號之後。
-    func testImportBatchNumbersInTimeOrderAfterMax() {
-        let dives = [dive(1, 10), dive(9), dive(7)]
+    /// 最新的一筆 ⇒ 結果同最大編號＋1。
+    func testNewestDiveGetsMaxPlusOne() {
+        let dives = [dive(1, 1), dive(2, 5), dive(9)]
+        XCTAssertEqual(DiveNumbering.suggestedNumber(at: dives[2].dateTime, in: dives), 6)
         DiveNumbering.assignMissing(in: dives, autoAssign: true)
-        XCTAssertEqual(dives[2].diveNumber, 11)
-        XCTAssertEqual(dives[1].diveNumber, 12)
+        XCTAssertEqual(dives[2].diveNumber, 6)
+    }
+
+    /// 匯入批次：多筆新紀錄各自依時間位置編號，跟既有紀錄交錯也維持「編號小＝時間早」。
+    func testImportBatchInterleavedKeepsOrder() {
+        let dives = [dive(1, 10), dive(5, 11), dive(9), dive(3), dive(7)]
+        DiveNumbering.assignMissing(in: dives, autoAssign: true)
+        XCTAssertEqual(numbers(dives), [10, 11, 12, 13, 14])
+        XCTAssertEqual(dives[3].diveNumber, 11, "day 3 插在 #10 之後")
+        XCTAssertEqual(dives[1].diveNumber, 12, "原 #11（day 5）被往後推")
     }
 
     /// Q7 只算水肺；改成自由潛水 ⇒ 編號清掉；Q4 其他編號不動（不補號）。
@@ -126,12 +138,36 @@ final class DiveNumberingTests: XCTestCase {
         XCTAssertEqual(dives[29].diveNumber, 33)
     }
 
-    /// Q3 可跳號：前後之間有空號時可以只改這筆。
+    /// Q3 可跳號：前後之間有空號時可以只改這筆。原編號之後就是空號（#2 之後是 #10）⇒
+    /// 「後續依序變動」也不會動到 #10（PM 2026-12-13：空號之後不動），兩個選項結果相同，不用問。
     func testOnlyThisAllowedInsideGap() {
         let dives = [dive(1, 1), dive(2, 2), dive(3, 10)]
-        XCTAssertEqual(DiveNumbering.allowedOptions(newNumber: 5, for: dives[1], in: dives), [.onlyThis, .shiftFollowing])
+        XCTAssertEqual(DiveNumbering.allowedOptions(newNumber: 5, for: dives[1], in: dives), [.onlyThis])
         DiveNumbering.apply(newNumber: 5, to: dives[1], in: dives, option: .onlyThis)
         XCTAssertEqual(dives.map(\.diveNumber), [1, 5, 10])
+    }
+
+    /// PM 2026-12-13 真機回報：#58 改 #59 ⇒ #59、#60 往後推一號，空號之後的 #65、#72 不動。
+    func testPMReport58To59StopsAtGap() {
+        let dives = [dive(1, 57), dive(2, 58), dive(3, 59), dive(4, 60), dive(5, 65), dive(6, 72)]
+        XCTAssertEqual(DiveNumbering.allowedOptions(newNumber: 59, for: dives[1], in: dives), [.shiftFollowing])
+        DiveNumbering.apply(newNumber: 59, to: dives[1], in: dives, option: .shiftFollowing)
+        XCTAssertEqual(dives.map(\.diveNumber), [57, 59, 60, 61, 65, 72])
+    }
+
+    /// 改大跨過空號：連號 +4 後撞到空號後面的編號 ⇒ 比照新增往後推，遇到空號就停。
+    func testRaiseThroughGapRipplesUntilNextGap() {
+        let dives = [dive(1, 58), dive(2, 59), dive(3, 60), dive(4, 63), dive(5, 64), dive(6, 70)]
+        DiveNumbering.apply(newNumber: 62, to: dives[0], in: dives, option: .shiftFollowing)
+        XCTAssertEqual(dives.map(\.diveNumber), [62, 63, 64, 65, 66, 70])
+    }
+
+    /// 改小、後面緊接連號 ⇒ 兩個選項都問；「後續依序變動」只帶動連號，空號之後不動。
+    func testShiftDownMovesOnlyConsecutiveRun() {
+        let dives = [dive(1, 25), dive(2, 30), dive(3, 31), dive(4, 32), dive(5, 40)]
+        XCTAssertEqual(DiveNumbering.allowedOptions(newNumber: 26, for: dives[1], in: dives), [.onlyThis, .shiftFollowing])
+        DiveNumbering.apply(newNumber: 26, to: dives[1], in: dives, option: .shiftFollowing)
+        XCTAssertEqual(dives.map(\.diveNumber), [25, 26, 27, 28, 40])
     }
 
     /// 編號依時間遞增：不得 ≤ 前一筆；不得 < 1。
@@ -148,7 +184,7 @@ final class DiveNumberingTests: XCTestCase {
         XCTAssertEqual(DiveNumbering.allowedOptions(newNumber: 50, for: dives[1], in: dives), [.onlyThis])
     }
 
-    /// 改小（負差值）也照樣平移後續。
+    /// 改小（負差值）：緊接的連號一起平移。
     func testShiftDownwards() {
         let dives = [dive(1, 1), dive(2, 10), dive(3, 11)]
         DiveNumbering.apply(newNumber: 2, to: dives[1], in: dives, option: .shiftFollowing)
@@ -201,6 +237,15 @@ final class DiveNumberingTests: XCTestCase {
         XCTAssertEqual(DiveNumbering.checkNewNumber(24, for: dive(5), existing: dives), .notAbovePrevious(24))
         XCTAssertEqual(DiveNumbering.checkNewNumber(0, for: dive(0), existing: dives), .notAbovePrevious(0))
         XCTAssertEqual(DiveNumbering.checkNewNumber(30, for: dive(5), existing: dives), .ok, "撞下一筆 ⇒ 合法，由 insert 往後推")
+    }
+
+    /// PM 2026-12-13：「序號小一定要比序號大的時間早，否則無法存檔」⇒ 新增填的編號 > 下一筆（依時間）擋下。
+    func testNewDiveNumberAboveNextIsRejected() {
+        let dives = [dive(1, 10), dive(10, 11)]
+        XCTAssertEqual(DiveNumbering.checkNewNumber(12, for: dive(5), existing: dives), .aboveNext(11))
+        XCTAssertEqual(DiveNumbering.checkNewNumber(20, for: dive(5), existing: dives), .aboveNext(11))
+        XCTAssertEqual(DiveNumbering.checkNewNumber(11, for: dive(5), existing: dives), .ok, "等於下一筆＝撞號，往後推")
+        XCTAssertEqual(DiveNumbering.checkNewNumber(99, for: dive(20), existing: dives), .ok, "最晚的一筆沒有下一筆")
     }
 
     // MARK: 資料庫路徑

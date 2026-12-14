@@ -5,6 +5,17 @@
 ## 交接時間
 2026-11-14 更新（11/12 由 /handoff skill 產生；11/14 補試行派工 P4a／P6）
 
+## ⏸ 2026-12-14 早上中斷（PM 關機，下午續）——先讀這段
+
+**已提交（PM 12-14「提交」，未推送）**：潛水編號規則 12-13 補充四（相隔號碼時間順序、改號只推連號到空號、新增填號 >前一筆且 ≤後一筆、留空依日期位置帶號）、列表卡片右上 #N、Mac 編號欄提示改用 `prompt:`。決策檔 `docs/decisions/D-2026-12-12-潛水編號規格.md` 補充四。測試 285/0/1（改 `prompt:` 之前量的；改後只跑了 Mac build）。
+
+**PM 12-14 裁示——12-14 下午已實作並提交（含最大深度 0.0 同改）**：模擬器截圖 `docs/screenshots/2026-12-12_dive-number/12_…`、`13_…`；測試 285/0/1；Mac 已換新 build，Mac 畫面待 PM 目視。原裁示：
+1. 潛水時間改灰字提示：新增時空白顯示灰色 45，沒填存 45；**編輯時清空 ⇒ 不能存檔、游標跳到該欄（PM 選 A）**。`DiveLogEditSheet.swift` `durationMinutes` 需改 `Int?`，連動 `isSaveEnabled`、讀屏標籤、`save()`。
+2. Mac 其他欄位提示一起改：水溫、氣溫、能見度、配重、氣瓶起始／結束壓力（`DiveLogEditSheet.swift` 約 :443–:760 各 `TextField(String("–"), …)`），把提示字移到 `prompt: Text(verbatim: "–")`，第一個參數改 `String("")`。
+
+**已裝機**：iPhone＝12-13 版（已還原 1.4 資料，PM 開始重驗）；Mac `~/Applications/JoyDive² Dev.app`＝含編號 `prompt:` 修正的 build（12-14 換上，執行檔與 build 相同），Mac 編號欄提示**未經 PM 目視確認**。
+**仍未驗證**：大於後一筆的擋存提示框、提示號碼跟日期變動、Mac 畫面。
+
 ## 目前狀態
 - **里程碑**：線上版本 **v1.4（5）iOS＋macOS**（PM 11/07 送審、11/08 通知上架）。下一版未排程。
   - ⏰ **下一版送審必提醒 PM：iOS 英文關鍵字要改成新組**（1.4 只有 macOS 換新組；`docs/SUBMISSION_CHECK_NEXT.md` 最上段）。
