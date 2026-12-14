@@ -86,9 +86,10 @@ struct DiveListFilter: Equatable {
         return DiveGasCategory.allCases.filter(present.contains)
     }
 
+    /// 「浮潛」不列（PM 2026-12-14「模式把 snorkel 移除」「也拿掉」）；舊浮潛紀錄照常顯示在未篩選的列表。
     static func availableModes(in dives: [DiveLog]) -> [DiveLogMode] {
         let present = Set(dives.map(\.diveModeValue))
-        return DiveLogMode.allCases.filter(present.contains)
+        return DiveLogMode.allCases.filter { $0 != .snorkel && present.contains($0) }
     }
 
     /// 已勾選但資料裡已不存在的選項自動取消，不留下看不見的條件。

@@ -24,6 +24,56 @@ final class DiveNumberingTests: XCTestCase {
 
     // MARK: 補號／新紀錄
 
+    // MARK: 往後推的提醒（PM 2026-12-14：匯入／留空沒空號可插 ⇒ 往後推＋跳訊息提醒）
+
+    /// 存進記憶體資料庫的紀錄（`persistentModelID` 才是真的識別碼；匯入前後各 fetch 一次，比照正式路徑）。
+    private func storedDives(_ specs: [(Int, Int?)]) throws -> (ModelContext, [DiveLog]) {
+        let container = try ModelContainer(for: DiveLog.self,
+                                           configurations: ModelConfiguration(isStoredInMemoryOnly: true))
+        let context = ModelContext(container)
+        let dives = specs.map { dive($0.0, $0.1) }
+        dives.forEach(context.insert)
+        try context.save()
+        retainedContainers.append(container)
+        return (context, dives)
+    }
+    private var retainedContainers: [ModelContainer] = []
+
+    /// 沒空號：既有 #10（day10）#11（day41）#12（day50）、#20（day60）；匯入 day15 ⇒ #11，原 #11、#12 往後推 ⇒ 提醒「原本 #11 與之後」（#20 在空號後不動）。
+    func testImportWithoutGapReportsShiftedExistingDives() throws {
+        let (context, _) = try storedDives([(10, 10), (41, 11), (50, 12), (60, 20)])
+        let snapshot = DiveNumbering.numberSnapshot(of: DiveNumbering.allDives(in: context))
+        context.insert(dive(15))
+        try context.save()
+        let after = DiveNumbering.allDives(in: context)
+        DiveNumbering.assignMissing(in: after, autoAssign: true)
+        XCTAssertEqual(numbers(after), [10, 11, 12, 13, 20])
+        XCTAssertEqual(DiveNumbering.firstShiftedNumber(since: snapshot, in: DiveNumbering.allDives(in: context)), 11)
+    }
+
+    /// 有空號：既有 #10（day10）、#12（day41）；匯入 day15 ⇒ 直接插 #11，沒有既有紀錄被推 ⇒ 不提醒（nil）。
+    func testImportIntoGapReportsNothing() throws {
+        let (context, _) = try storedDives([(10, 10), (41, 12)])
+        let snapshot = DiveNumbering.numberSnapshot(of: DiveNumbering.allDives(in: context))
+        context.insert(dive(15))
+        let after = DiveNumbering.allDives(in: context)
+        DiveNumbering.assignMissing(in: after, autoAssign: true)
+        XCTAssertEqual(numbers(after), [10, 11, 12])
+        XCTAssertNil(DiveNumbering.firstShiftedNumber(since: snapshot, in: after))
+    }
+
+    /// 最新日期的匯入（最大號＋1）不推任何人 ⇒ nil；改成自由潛水而清掉編號的不算「往後推」。
+    func testNewestImportAndClearedNumbersAreNotCountedAsShift() throws {
+        let (context, dives) = try storedDives([(10, 1), (20, 2)])
+        let snapshot = DiveNumbering.numberSnapshot(of: DiveNumbering.allDives(in: context))
+        dives[0].diveModeValue = .free
+        context.insert(dive(30))
+        let after = DiveNumbering.allDives(in: context)
+        DiveNumbering.assignMissing(in: after, autoAssign: true)
+        XCTAssertNil(dives[0].diveNumber)
+        XCTAssertNil(DiveNumbering.firstShiftedNumber(since: snapshot, in: after))
+    }
+
     /// (a) 升級：全部沒有編號 ⇒ 依時間編 1…N（不照陣列順序）。
     func testUpgradeNumbersChronologicallyFromOne() {
         let dives = [dive(3), dive(1), dive(2)]
@@ -155,6 +205,69 @@ final class DiveNumberingTests: XCTestCase {
         XCTAssertEqual(dives.map(\.diveNumber), [57, 59, 60, 61, 65, 72])
     }
 
+    /// PM 2026-12-14「編輯也一樣擋下」：#19、這筆 #20、空號 #21、#22，改成 #22 ⇒ 提示 #21；改成 #23 ⇒ 不能大於後一筆
+    /// （修正前 #23 能存，結果 19、23、24、25）。#19、這筆 #20、#21 連號改 #21 ⇒ 照舊往後推（同 #58→#59）。
+    func testEditEqualToNextWithGapIsBlocked() {
+        let gap = [dive(1, 19), dive(5, 20), dive(10, 22), dive(11, 23)]
+        XCTAssertEqual(DiveNumbering.checkEditNumber(22, for: gap[1], in: gap), .gapBeforeNext(free: 21, next: 22))
+        XCTAssertEqual(DiveNumbering.checkEditNumber(23, for: gap[1], in: gap), .aboveNext(22))
+        XCTAssertEqual(DiveNumbering.checkEditNumber(21, for: gap[1], in: gap), .ok, "沒撞到下一筆 ⇒ 不歸這條管")
+        let consecutive = [dive(1, 19), dive(5, 20), dive(10, 21)]
+        XCTAssertEqual(DiveNumbering.checkEditNumber(21, for: consecutive[1], in: consecutive), .ok)
+    }
+
+    /// PM 2026-12-14 問題 1：#18、空號 #19、這筆 #20、#21、#22 連號，改 #21 往後推 ⇒ 不擋（修正前被擋、提示 #19）；
+    /// 改大（#25）也照 12-12「後續依序變動」整串加同一差值。
+    func testEditRaiseWithRunIgnoresGapBelow() {
+        let dives = [dive(1, 18), dive(5, 20), dive(10, 21), dive(11, 22)]
+        XCTAssertEqual(DiveNumbering.checkEditNumber(21, for: dives[1], in: dives), .ok)
+        XCTAssertEqual(DiveNumbering.checkEditNumber(25, for: dives[1], in: dives), .ok)
+        XCTAssertEqual(DiveNumbering.allowedOptions(newNumber: 21, for: dives[1], in: dives), [.shiftFollowing])
+        DiveNumbering.apply(newNumber: 21, to: dives[1], in: dives, option: .shiftFollowing)
+        XCTAssertEqual(numbers(dives), [18, 21, 22, 23])
+    }
+
+    /// 開發工具「檢查編號順序」：順序顛倒與重號都列出，正常資料回空。
+    func testOrderViolationsFindsInversionsAndDuplicates() {
+        XCTAssertTrue(DiveNumbering.orderViolations(in: [dive(1, 1), dive(2, 2), dive(3, 5)]).isEmpty)
+        let found = DiveNumbering.orderViolations(in: [dive(1, 1), dive(2, 3), dive(3, 2), dive(4, 2), dive(5, 9, mode: .free)])
+        XCTAssertEqual(found.map(\.earlierNumber), [3, 2])
+        XCTAssertEqual(found.map(\.laterNumber), [2, 2])
+    }
+
+    /// 存檔後的時間位置（同編輯頁 `positionProbe`）。
+    private func probe(_ day: Int) -> DiveLog { dive(day) }
+
+    /// A（PM 2026-12-14）：只改日期，#20 移到 #21 之後 ⇒ 擋下（「會排在 #21 之後」）；移到 #19 之前 ⇒ 擋下（「排在 #19 之前」）；
+    /// 移到 #19、#21 之間別的日期 ⇒ 可存、編號不變。
+    func testEditDateOnlyOutOfOrderIsBlocked() {
+        let dives = [dive(1, 19), dive(5, 20), dive(10, 21)]
+        let others = [dives[0], dives[2]]
+        XCTAssertEqual(DiveNumbering.checkNewNumber(20, for: probe(12), existing: others), .notAbovePrevious(21))
+        XCTAssertEqual(DiveNumbering.checkNewNumber(20, for: probe(0), existing: others), .aboveNext(19))
+        XCTAssertEqual(DiveNumbering.checkNewNumber(20, for: probe(7), existing: others), .ok)
+    }
+
+    /// B：同時改日期和編號 ⇒ 用**新日期**的位置檢查與插入。#20 移到 day12 改 #22 ⇒ 合法，結果 19、21、22（原 #20 留空號）；
+    /// 用舊位置檢查會誤判（舊位置下 #22 > 下一筆 #21）。
+    func testEditDateAndNumberUsesNewPosition() {
+        let dives = [dive(1, 19), dive(5, 20), dive(10, 21)]
+        let others = [dives[0], dives[2]]
+        XCTAssertEqual(DiveNumbering.checkNewNumber(22, for: probe(12), existing: others), .ok)
+        dives[1].dateTime = probe(12).dateTime
+        DiveNumbering.insert(number: 22, for: dives[1], existing: dives)
+        XCTAssertEqual(numbers(dives), [19, 21, 22])
+    }
+
+    /// C：自由潛水改回水肺同時填號 ⇒ 比照新增檢查（原本完全不檢查，可能重號）。
+    /// 19（day1）、這筆（day5，原自由潛水）、21（day10）：填 #21 ⇒ 提示空號 #20；填 #19 ⇒ 擋下；填 #20 ⇒ 合法。
+    func testFreediveBackToScubaWithNumberIsChecked() {
+        let others = [dive(1, 19), dive(10, 21)]
+        XCTAssertEqual(DiveNumbering.checkNewNumber(21, for: probe(5), existing: others), .gapBeforeNext(free: 20, next: 21))
+        XCTAssertEqual(DiveNumbering.checkNewNumber(19, for: probe(5), existing: others), .notAbovePrevious(19))
+        XCTAssertEqual(DiveNumbering.checkNewNumber(20, for: probe(5), existing: others), .ok)
+    }
+
     /// 改大跨過空號：連號 +4 後撞到空號後面的編號 ⇒ 比照新增往後推，遇到空號就停。
     func testRaiseThroughGapRipplesUntilNextGap() {
         let dives = [dive(1, 58), dive(2, 59), dive(3, 60), dive(4, 63), dive(5, 64), dive(6, 70)]
@@ -236,7 +349,18 @@ final class DiveNumberingTests: XCTestCase {
         let dives = [dive(1, 24), dive(10, 30)]
         XCTAssertEqual(DiveNumbering.checkNewNumber(24, for: dive(5), existing: dives), .notAbovePrevious(24))
         XCTAssertEqual(DiveNumbering.checkNewNumber(0, for: dive(0), existing: dives), .notAbovePrevious(0))
-        XCTAssertEqual(DiveNumbering.checkNewNumber(30, for: dive(5), existing: dives), .ok, "撞下一筆 ⇒ 合法，由 insert 往後推")
+        XCTAssertEqual(DiveNumbering.checkNewNumber(30, for: dive(5), existing: dives), .gapBeforeNext(free: 25, next: 30),
+                       "撞下一筆但前面有空號（25–29）⇒ 擋下提示空號（PM 2026-12-14；原為往後推）")
+    }
+
+    /// PM 2026-12-14 例：#19、空號、#21，中間日期新增填 #21 ⇒ 擋下、提示 #20；填 #20 合法。
+    /// 前後連號（#19、#20）時填 #20 仍是撞號往後推（PM 2026-12-13）。
+    func testPMExampleEqualToNextWithGapIsRejected() {
+        let gap = [dive(1, 19), dive(10, 21)]
+        XCTAssertEqual(DiveNumbering.checkNewNumber(21, for: dive(5), existing: gap), .gapBeforeNext(free: 20, next: 21))
+        XCTAssertEqual(DiveNumbering.checkNewNumber(20, for: dive(5), existing: gap), .ok)
+        let consecutive = [dive(1, 19), dive(10, 20)]
+        XCTAssertEqual(DiveNumbering.checkNewNumber(20, for: dive(5), existing: consecutive), .ok, "沒空號 ⇒ 撞號往後推")
     }
 
     /// PM 2026-12-13：「序號小一定要比序號大的時間早，否則無法存檔」⇒ 新增填的編號 > 下一筆（依時間）擋下。

@@ -7,6 +7,36 @@
     " *" : {
 
     },
+    "#%1$lld is not used yet. Please enter #%1$lld. To use #%2$lld, check that the date and time are correct." : {
+      "comment" : "v1.5 dive number (PM 2026-12-14, docs/decisions/D-2026-12-12-潛水編號規格.md 補充七). Alert when a new dive's number equals the next dive's number but a free number exists before it. %1$lld = first free number, %2$lld = next dive's number.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "#%1$lld is not used yet. Please enter #%1$lld. To use #%2$lld, check that the date and time are correct."
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "#%1$lld is not used yet. Please enter #%1$lld. To use #%2$lld, check that the date and time are correct."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "#%1$lld はまだ使われていません。#%1$lld を入力してください。#%2$lld を使う場合は、日付と時刻が正しいか確認してください。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "#%1$lld 還沒有人使用，請改填 #%1$lld；若要填 #%2$lld，請先確認日期與時間是否正確。"
+          }
+        }
+      }
+    },
     "* %@" : {
 
     },
@@ -1034,6 +1064,36 @@
         }
       }
     },
+    "A scuba dive must have a dive number." : {
+      "comment" : "v1.5 dive number (PM 2026-12-14 edge-case review, docs/decisions/D-2026-12-12-潛水編號規格.md 補充八). Alert when editing a scuba dive and clearing its dive number.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A scuba dive must have a dive number."
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A scuba dive must have a dive number."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "スクーバのダイブにはダイブ番号が必要です。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "水肺潛水的編號不能空白。"
+          }
+        }
+      }
+    },
     "Auto Numbering" : {
       "comment" : "v1.5 dive number (PM 2026-12-12, docs/decisions/D-2026-12-12-潛水編號規格.md). Settings toggle: automatically number scuba dives.",
       "extractionState" : "manual",
@@ -1154,6 +1214,36 @@
         }
       }
     },
+    "Dives were numbered by date. The former #%lld and later dives were renumbered in order." : {
+      "comment" : "v1.5 dive number (PM 2026-12-14, docs/decisions/D-2026-12-12-潛水編號規格.md 補充五). Alert on the import result page when imported dives were numbered by date and no free number existed. %lld = smallest original number of the dives that moved.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dives were numbered by date. The former #%lld and later dives were renumbered in order."
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dives were numbered by date. The former #%lld and later dives were renumbered in order."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "日付順に番号を付けました。元の #%lld 以降のダイブは順に番号を振り直しました。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已依日期編號，原本 #%lld 與之後的潛水已依序重新編號。"
+          }
+        }
+      }
+    },
     "Renumber Later Dives" : {
       "comment" : "v1.5 dive number (PM 2026-12-12, docs/decisions/D-2026-12-12-潛水編號規格.md). Button in the same dialog: shift the consecutive later dives (by time) by the same amount, stopping at the first gap in numbering (PM 2026-12-13).",
       "extractionState" : "manual",
@@ -1184,32 +1274,32 @@
         }
       }
     },
-    "The dive number cannot be greater than the next dive (#%lld)." : {
-      "comment" : "v1.5 dive number (PM 2026-12-13, docs/decisions/D-2026-12-12-潛水編號規格.md). Alert when a new dive's number is greater than the number of the next dive by time (smaller numbers must be earlier).",
+    "The dive number cannot be greater than the next dive (#%lld). Please check that the date and time are correct." : {
+      "comment" : "v1.5 dive number (PM 2026-12-13; date/time hint added PM 2026-12-14, docs/decisions/D-2026-12-12-潛水編號規格.md). Alert when a new dive's number is greater than the number of the next dive by time (smaller numbers must be earlier).",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The dive number cannot be greater than the next dive (#%lld)."
+            "value" : "The dive number cannot be greater than the next dive (#%lld). Please check that the date and time are correct."
           }
         },
         "en-GB" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The dive number cannot be greater than the next dive (#%lld)."
+            "value" : "The dive number cannot be greater than the next dive (#%lld). Please check that the date and time are correct."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ダイブ番号は次のダイブ（#%lld）より大きくできません。"
+            "value" : "ダイブ番号は次のダイブ（#%lld）より大きくできません。日付と時刻が正しいか確認してください。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "潛水編號不能大於後一筆潛水（#%lld）。"
+            "value" : "潛水編號不能大於後一筆潛水（#%lld），請確認日期與時間是否正確。"
           }
         }
       }
@@ -1240,6 +1330,36 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "潛水編號必須大於前一筆潛水（#%lld）。"
+          }
+        }
+      }
+    },
+    "This dive is now #%1$lld. The former #%2$lld and later dives were renumbered in order." : {
+      "comment" : "v1.5 dive number (PM 2026-12-14, docs/decisions/D-2026-12-12-潛水編號規格.md 補充五). Alert after saving a new dive with a blank number, or changing a dive back to scuba, when it was numbered by date and no free number existed. %1$lld = this dive's number, %2$lld = smallest original number of the dives that moved (usually the same).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This dive is now #%1$lld. The former #%2$lld and later dives were renumbered in order."
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This dive is now #%1$lld. The former #%2$lld and later dives were renumbered in order."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このダイブは #%1$lld になりました。元の #%2$lld 以降のダイブは順に番号を振り直しました。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "這筆潛水編為 #%1$lld，原本 #%2$lld 與之後的潛水已依序重新編號。"
           }
         }
       }
@@ -1300,6 +1420,66 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "開啟後，新增與匯入的水肺潛水會自動接續編號；沒有編號的水肺潛水會依日期補上編號。"
+          }
+        }
+      }
+    },
+    "With this date, #%1$lld would come after #%2$lld. Please change the number or the date." : {
+      "comment" : "v1.5 dive number (PM 2026-12-14 edge-case review, docs/decisions/D-2026-12-12-潛水編號規格.md 補充八). Alert when editing only the date moves the dive after a later-numbered dive. %1$lld = this dive, %2$lld = the dive it would follow.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "With this date, #%1$lld would come after #%2$lld. Please change the number or the date."
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "With this date, #%1$lld would come after #%2$lld. Please change the number or the date."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "この日付では #%1$lld が #%2$lld より後になります。番号か日付を変更してください。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "這個日期會讓 #%1$lld 排在 #%2$lld 之後，請改編號或日期。"
+          }
+        }
+      }
+    },
+    "With this date, #%1$lld would come before #%2$lld. Please change the number or the date." : {
+      "comment" : "v1.5 dive number (PM 2026-12-14 edge-case review, docs/decisions/D-2026-12-12-潛水編號規格.md 補充八). Alert when editing only the date moves the dive before an earlier-numbered dive. %1$lld = this dive, %2$lld = the dive it would precede.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "With this date, #%1$lld would come before #%2$lld. Please change the number or the date."
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "With this date, #%1$lld would come before #%2$lld. Please change the number or the date."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "この日付では #%1$lld が #%2$lld より前になります。番号か日付を変更してください。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "這個日期會讓 #%1$lld 排在 #%2$lld 之前，請改編號或日期。"
           }
         }
       }
@@ -7800,6 +7980,36 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "潛水編號"
+          }
+        }
+      }
+    },
+    "Dive Numbers Updated" : {
+      "comment" : "Alert title. v1.5 dive number (PM 2026-12-14, docs/decisions/D-2026-12-12-潛水編號規格.md). Shown after import, or saving a new dive with a blank number / changing a dive back to scuba, when a dive was numbered by date and there was no free number, so later dives were renumbered.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dive Numbers Updated"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dive Numbers Updated"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ダイブ番号を更新しました"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "潛水編號已更新"
           }
         }
       }

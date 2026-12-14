@@ -84,6 +84,23 @@ enum DiveNumbering {
         return changed
     }
 
+    /// 既有編號的快照（`persistentModelID` → 編號），配合 `firstShiftedNumber` 找出這次從哪一號開始往後推。
+    static func numberSnapshot(of dives: [DiveLog]) -> [PersistentIdentifier: Int] {
+        var snapshot: [PersistentIdentifier: Int] = [:]
+        for dive in dives { if let number = dive.diveNumber { snapshot[dive.persistentModelID] = number } }
+        return snapshot
+    }
+
+    /// 快照之後被往後推的既有紀錄中，原本最小的編號；沒有人被推＝nil。
+    /// PM 2026-12-14：匯入／新增留空／改回水肺依日期插號時，沒有空號可插 ⇒ 往後推＋跳訊息提醒，
+    /// 訊息寫「原本 #N 與之後的潛水已依序重新編號」（PM 第二次 12-14 裁示的措辭）。
+    static func firstShiftedNumber(since snapshot: [PersistentIdentifier: Int], in dives: [DiveLog]) -> Int? {
+        dives.compactMap { dive -> Int? in
+            guard isEligible(dive), let old = snapshot[dive.persistentModelID], dive.diveNumber != old else { return nil }
+            return old
+        }.min()
+    }
+
     /// 新增頁編號欄的灰字提示：留空存檔時會拿到的編號＝時間在 `date` 之前（含同時間）的最大編號＋1。
     static func suggestedNumber(at date: Date, in dives: [DiveLog]) -> Int {
         (dives.filter { isEligible($0) && $0.dateTime <= date }.compactMap(\.diveNumber).max() ?? 0) + 1
@@ -119,6 +136,42 @@ enum DiveNumbering {
         return (previous, next)
     }
 
+    /// 新增：填的編號等於下一筆（依時間），但前一筆與下一筆之間還有沒人用的號碼 ⇒ 回傳最小的空號（前一筆＋1）與下一筆編號；否則 nil。
+    /// PM 2026-12-14：#19、空號、#21 之間填 #21 ⇒ 擋下並提示 #20。前後是連號 ⇒ nil，照舊撞號往後推。
+    static func freeNumberBeforeNext(number: Int, for dive: DiveLog, in dives: [DiveLog]) -> (free: Int, next: Int)? {
+        let (previous, next) = neighbors(of: dive, in: dives)
+        guard let next, number == next else { return nil }
+        let free = (previous ?? 0) + 1
+        return free < next ? (free, next) : nil
+    }
+
+    /// 編輯（日期沒改）改成 `number` 時，撞到或超過下一筆的檢查。PM 2026-12-14「1、2 照建議改」：
+    /// - 原編號後面**緊接**下一筆（原 #20、下一筆 #21）⇒ `.ok`：照 12-13「後續依序變動」可以往後推，不看空號
+    ///   （否則 #18、空號、#20、#21 把 #20 改 #21 會被誤擋、還提示比原號小的 #19）。
+    /// - 原編號與下一筆之間**隔著空號** ⇒ 比照新增：等於下一筆 ⇒ `.gapBeforeNext`，提示緊接原號的空號；
+    ///   大於下一筆 ⇒ `.aboveNext`（否則 #20、空號、#22 改 #23 會把 #22 之後推走、多出三個空號）。
+    /// - 沒撞到下一筆 ⇒ `.ok`（其餘由 `allowedOptions` 判斷）。
+    static func checkEditNumber(_ number: Int, for dive: DiveLog, in dives: [DiveLog]) -> NewNumberCheck {
+        let (previous, next) = neighbors(of: dive, in: dives)
+        guard let next, number >= next else { return .ok }
+        if let old = dive.diveNumber, next == old + 1 { return .ok }
+        let free = dive.diveNumber.map { $0 + 1 } ?? ((previous ?? 0) + 1)
+        if number == next { return free < next ? .gapBeforeNext(free: free, next: next) : .ok }
+        return .aboveNext(next)
+    }
+
+    /// 編號順序檢查（設定頁開發工具，PM 2026-12-14）：依時間排序後，編號沒有比時間在它前面的編號大的水肺紀錄
+    /// （順序顛倒或重號）。回傳（前一筆編號、前一筆時間、這筆編號、這筆時間），依時間排序。唯讀，不改資料。
+    static func orderViolations(in dives: [DiveLog]) -> [(earlierNumber: Int, earlierDate: Date, laterNumber: Int, laterDate: Date)] {
+        let numbered = chronological(dives.filter(isEligible)).filter { $0.diveNumber != nil }
+        var result: [(earlierNumber: Int, earlierDate: Date, laterNumber: Int, laterDate: Date)] = []
+        for (earlier, later) in zip(numbered, numbered.dropFirst()) {
+            guard let a = earlier.diveNumber, let b = later.diveNumber, b <= a else { continue }
+            result.append((a, earlier.dateTime, b, later.dateTime))
+        }
+        return result
+    }
+
     /// 改成 `newNumber` 時可用的選項。
     /// - 空陣列：不合法（< 1，或 ≤ 前一筆的編號——編號依時間遞增，Q3）。
     /// - `[.shiftFollowing]`：新編號 ≥ 下一筆（撞號），只能往後推。
@@ -143,15 +196,23 @@ enum DiveNumbering {
         /// 大於下一筆（依時間）的編號；附下一筆編號。存進去會變成「時間較早、編號較大」，
         /// 違反 PM 2026-12-13「每一個連續序號，序號小一定要比序號大的時間早，否則無法存檔」。
         case aboveNext(Int)
+        /// 等於下一筆，但前一筆與下一筆之間還有空號；附第一個空號與下一筆編號。
+        /// PM 2026-12-14（選「擋下並提示可用 #20」）：#19、空號、#21 之間新增填 #21 ⇒ 不推，提示改填 #20。
+        /// 前後是連號（沒空號）時維持撞號往後推（PM 2026-12-13）。
+        case gapBeforeNext(free: Int, next: Int)
     }
 
     /// 新增紀錄手動填編號：必須「大於前一筆、且不大於下一筆」（依時間）。
-    /// 等於下一筆＝撞號，由 `insert` 往後推（PM 2026-12-12 補充二）；大於下一筆擋下（PM 2026-12-13）。
+    /// 等於下一筆＝撞號，由 `insert` 往後推（PM 2026-12-12 補充二）；大於下一筆擋下（PM 2026-12-13）；
+    /// 等於下一筆但前面有空號 ⇒ 擋下、提示空號（PM 2026-12-14）。
     /// `newDive` 尚未 insert 也可以（只用時間排序與身分比對）。
     static func checkNewNumber(_ number: Int, for newDive: DiveLog, existing: [DiveLog]) -> NewNumberCheck {
         let (previous, next) = neighbors(of: newDive, in: existing.filter { $0 !== newDive } + [newDive])
         if number < 1 || number <= (previous ?? 0) { return .notAbovePrevious(previous ?? 0) }
         if let next, number > next { return .aboveNext(next) }
+        if let gap = freeNumberBeforeNext(number: number, for: newDive, in: existing.filter { $0 !== newDive } + [newDive]) {
+            return .gapBeforeNext(free: gap.free, next: gap.next)
+        }
         return .ok
     }
 

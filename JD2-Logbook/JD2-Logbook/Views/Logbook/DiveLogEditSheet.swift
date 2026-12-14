@@ -82,6 +82,11 @@ struct DiveLogEditSheet: View {
     @State private var diveMode: DiveLogMode?
     /// 模式選單是否帶空白選項（只有一開始就是空白的紀錄才有）。
     private let modeStartsBlank: Bool
+    /// 「浮潛」選項只給原本就是浮潛的舊紀錄（PM 2026-12-14「模式把 snorkel 移除」）；不顯示的話 Picker 會沒有對應的選項。
+    private let showsSnorkelOption: Bool
+    /// 編輯：開頁時的入水時間。「使用者改了日期」以這個比，不以 `dive.dateTime` 比——
+    /// 匯入紀錄的 `entryTime` 不一定等於 `dateTime`，沒動日期也不該觸發改日期的順序檢查。
+    private let originalEntryTime: Date?
     /// 編輯：氣體不可信 ⇒ 一般情況下不能直接選；使用者能否補選取決於不可信原因（`DiveLog.userCanSetUnknownGas`）。
     private let gasUnknown: Bool
     private let canSetUnknownGas: Bool
@@ -134,6 +139,11 @@ struct DiveLogEditSheet: View {
     /// 編號不合法時的提示文字（前一筆／下一筆編號已填入）。
     @State private var invalidNumberMessage = ""
     @State private var showsNumberInvalid = false
+    /// 依日期插號時把後面幾筆既有編號往後推了（PM 2026-12-14「沒空號可插 ⇒ 跳訊息提醒」）；>0 ⇒ 存檔後先提醒、按好才關頁。
+    /// 被往後推的既有紀錄原本最小的編號（nil＝沒人被推）與這筆拿到的編號，給存檔後的提醒用。
+    @State private var renumberedFrom: Int?
+    @State private var savedNumber = 0
+    @State private var showsRenumberNotice = false
     /// 新增模式欄位的提示值：入水時間之前的最大編號＋1（留空時存檔會用這個；`DiveNumbering.suggestedNumber`）。
     @State private var autoNumberHint: Int?
 
@@ -169,6 +179,7 @@ struct DiveLogEditSheet: View {
             _notes              = State(initialValue: "")
             _diveMode           = State(initialValue: .scuba)
             modeStartsBlank     = false
+            showsSnorkelOption  = false
             gasUnknown          = false
             canSetUnknownGas    = true
             _gasMixType         = State(initialValue: .air)
@@ -184,6 +195,7 @@ struct DiveLogEditSheet: View {
 
             // Time Details
             _entryTime          = State(initialValue: now)
+            originalEntryTime   = nil
             _exitTime           = State(initialValue: nil)
 
             // Equipment Details
@@ -213,6 +225,7 @@ struct DiveLogEditSheet: View {
             let blankMode = dive.displayGasMix == nil && dive.diveModeValue == .scuba
             _diveMode           = State(initialValue: blankMode ? nil : dive.diveModeValue)
             modeStartsBlank     = blankMode
+            showsSnorkelOption  = dive.diveModeValue == .snorkel
             gasUnknown          = dive.displayGasMix == nil
             canSetUnknownGas    = dive.userCanSetUnknownGas
 
@@ -242,6 +255,7 @@ struct DiveLogEditSheet: View {
 
             // Time Details
             _entryTime          = State(initialValue: dive.entryTime ?? dive.dateTime)
+            originalEntryTime   = dive.entryTime ?? dive.dateTime
             _exitTime           = State(initialValue: dive.exitTime)
 
             // Equipment Details
@@ -380,7 +394,9 @@ struct DiveLogEditSheet: View {
                             }
                             Text(verbatim: languageManager.localized("Scuba")).tag(DiveLogMode?.some(.scuba))
                             Text(verbatim: languageManager.localized("Freedive")).tag(DiveLogMode?.some(.free))
-                            Text(verbatim: languageManager.localized("Snorkel")).tag(DiveLogMode?.some(.snorkel))
+                            if showsSnorkelOption {
+                                Text(verbatim: languageManager.localized("Snorkel")).tag(DiveLogMode?.some(.snorkel))
+                            }
                         }
                     }
 
@@ -866,6 +882,12 @@ struct DiveLogEditSheet: View {
         } message: {
             Text(verbatim: numberDialogMessage)
         }
+        .alert(languageManager.localized("Dive Numbers Updated"), isPresented: $showsRenumberNotice) {
+            Button(languageManager.localized("OK"), role: .cancel) { dismiss() }
+        } message: {
+            Text(verbatim: String(format: languageManager.localized("This dive is now #%1$lld. The former #%2$lld and later dives were renumbered in order."),
+                                  locale: languageManager.locale, savedNumber, renumberedFrom ?? 0))
+        }
         .alert(languageManager.localized("Dive Number"), isPresented: $showsNumberInvalid) {
             Button(languageManager.localized("OK"), role: .cancel) {}
         } message: {
@@ -919,29 +941,54 @@ struct DiveLogEditSheet: View {
             focusedField = maxDepth > 0 ? .durationMinutes : .maxDepth
             return
         }
-        // 新增：手動填的編號必須大於前一筆；撞號的往後推到空號為止（PM 2026-12-12 補充）。
+        // 新增：手動填的編號必須大於前一筆、不大於後一筆；撞號的往後推到空號為止（PM 2026-12-12／13／14）。
         if case .new = mode, showsDiveNumber, let newNumber = diveNumber {
-            let probe = DiveLog(dateTime: entryTime, location: "", maxDepth: 0, diveTimeSeconds: 0)
-            probe.diveModeValue = .scuba
-            switch DiveNumbering.checkNewNumber(newNumber, for: probe,
-                                                existing: DiveNumbering.allDives(in: modelContext)) {
-            case .ok:
-                performSave(numberOption: nil)
-            case .notAbovePrevious(let previous):
-                showInvalidNumber(previous: previous)
-            case .aboveNext(let next):
-                invalidNumberMessage = String(format: languageManager.localized("The dive number cannot be greater than the next dive (#%lld)."),
-                                              locale: languageManager.locale, next)
-                showsNumberInvalid = true
-            }
+            let check = DiveNumbering.checkNewNumber(newNumber, for: positionProbe(),
+                                                     existing: DiveNumbering.allDives(in: modelContext))
+            if check == .ok { performSave(numberOption: nil) } else { showNumberProblem(check) }
             return
         }
-        guard case .edit(let dive) = mode, showsDiveNumber,
-              let newNumber = diveNumber, newNumber != originalDiveNumber else {
+        guard case .edit(let dive) = mode, showsDiveNumber else {
             performSave(numberOption: nil)
             return
         }
-        let all = DiveNumbering.allDives(in: modelContext)
+        // 編輯（PM 2026-12-14 邊界評估 A–D）。檢查一律用**存檔後**的日期與模式所在的位置。
+        let others = DiveNumbering.allDives(in: modelContext).filter { $0 !== dive }
+        let dateChanged = entryTime != originalEntryTime
+        let becomesScuba = dive.diveModeValue != .scuba        // 自由潛水／浮潛改回水肺（showsDiveNumber ⇒ 新模式是水肺）
+        guard let newNumber = diveNumber else {
+            // D：原本有編號的水肺紀錄把編號清空 ⇒ 擋下（原本靜默保留舊號）。改回水肺留空 ⇒ 依日期帶號（補充五）。
+            if originalDiveNumber != nil, !becomesScuba {
+                invalidNumberMessage = languageManager.localized("A scuba dive must have a dive number.")
+                showsNumberInvalid = true
+            } else {
+                performSave(numberOption: nil)
+            }
+            return
+        }
+        if dateChanged || becomesScuba {
+            // A／B／C：換了位置（改日期）或剛變成水肺 ⇒ 比照新增，在新位置檢查前後順序；合法就在新位置插入（撞號往後推）。
+            let check = DiveNumbering.checkNewNumber(newNumber, for: positionProbe(), existing: others)
+            if check == .ok {
+                performSave(numberOption: nil, insertAtNewPosition: newNumber != originalDiveNumber || becomesScuba)
+            } else if newNumber == originalDiveNumber, !becomesScuba {
+                showDateOrderProblem(number: newNumber, check: check)      // A：只改日期
+            } else {
+                showNumberProblem(check)                                   // B／C
+            }
+            return
+        }
+        guard newNumber != originalDiveNumber else {
+            performSave(numberOption: nil)
+            return
+        }
+        let all = others + [dive]
+        // 撞到或超過下一筆、且原編號與下一筆之間有空號 ⇒ 比照新增擋下（PM 2026-12-14；連號照舊可往後推）。
+        let check = DiveNumbering.checkEditNumber(newNumber, for: dive, in: all)
+        if check != .ok {
+            showNumberProblem(check)
+            return
+        }
         let options = DiveNumbering.allowedOptions(newNumber: newNumber, for: dive, in: all)
         switch options.count {
         case 0:
@@ -954,7 +1001,47 @@ struct DiveLogEditSheet: View {
         }
     }
 
-    private func performSave(numberOption: DiveNumbering.EditOption?) {
+    /// 存檔後這筆所在的時間位置（水肺、入水時間＝欄位值），只拿來排序比對，不進資料庫。
+    private func positionProbe() -> DiveLog {
+        let probe = DiveLog(dateTime: entryTime, location: "", maxDepth: 0, diveTimeSeconds: 0)
+        probe.diveModeValue = .scuba
+        return probe
+    }
+
+    /// 手動填號不合法的提示（新增、編輯換位置共用）。
+    private func showNumberProblem(_ check: DiveNumbering.NewNumberCheck) {
+        switch check {
+        case .ok:
+            return
+        case .notAbovePrevious(let previous):
+            showInvalidNumber(previous: previous)
+            return
+        case .aboveNext(let next):
+            invalidNumberMessage = String(format: languageManager.localized("The dive number cannot be greater than the next dive (#%lld). Please check that the date and time are correct."),
+                                          locale: languageManager.locale, next)
+        case .gapBeforeNext(let free, let next):
+            invalidNumberMessage = String(format: languageManager.localized("#%1$lld is not used yet. Please enter #%1$lld. To use #%2$lld, check that the date and time are correct."),
+                                          locale: languageManager.locale, free, next)
+        }
+        showsNumberInvalid = true
+    }
+
+    /// A：只改日期、編號沒動，新日期讓順序顛倒（PM 2026-12-14 取代 12-12「改日期時先不動」）。
+    private func showDateOrderProblem(number: Int, check: DiveNumbering.NewNumberCheck) {
+        switch check {
+        case .notAbovePrevious(let previous):
+            invalidNumberMessage = String(format: languageManager.localized("With this date, #%1$lld would come after #%2$lld. Please change the number or the date."),
+                                          locale: languageManager.locale, number, previous)
+        case .aboveNext(let next), .gapBeforeNext(_, let next):
+            invalidNumberMessage = String(format: languageManager.localized("With this date, #%1$lld would come before #%2$lld. Please change the number or the date."),
+                                          locale: languageManager.locale, number, next)
+        case .ok:
+            return
+        }
+        showsNumberInvalid = true
+    }
+
+    private func performSave(numberOption: DiveNumbering.EditOption?, insertAtNewPosition: Bool = false) {
         let totalSeconds = effectiveDiveTimeSeconds
         // 編輯：使用者沒動氣體 ⇒ 原樣保留（含可信 Trimix、不可信氣體、32.5% 這類非整數值）。
         let originalGasMixJSON: String? = {
@@ -1012,7 +1099,12 @@ struct DiveLogEditSheet: View {
                 DiveNumbering.insert(number: diveNumber, for: dive, existing: all)
             }
             // 手動新增讓最大編號跨過門檻就慶祝（Q6：只有匯入／新增才慶祝）；填進空缺不會提高最大編號 ⇒ 不慶祝。
+            // 留空 ⇒ 依日期插號；沒空號可插 ⇒ 後面連號往後推，存檔後提醒（PM 2026-12-14，同匯入規則）。
+            // 手動填號撞號的往後推不在此列（PM 2026-12-13 例子未要求提醒）——快照取在 `insert` 之後。
+            let snapshot = DiveNumbering.numberSnapshot(of: all)
             DiveNumbering.assignMissing(in: all)
+            renumberedFrom = DiveNumbering.firstShiftedNumber(since: snapshot, in: all)
+            savedNumber = dive.diveNumber ?? 0
             let milestone = DiveNumbering.milestone(from: previousMax, to: DiveNumbering.maxNumber(in: all))
 
             // v1.5：回報手動紀錄總數（含剛 insert 未存檔的這筆，見 `ReviewPromptPolicyTests`）；計數失敗 ⇒ 0，不問、不影響存檔。
@@ -1023,11 +1115,6 @@ struct DiveLogEditSheet: View {
             }
 
         case .edit(let dive):
-            // v1.5 潛水編號：先套用（`save()` 已用改日期前的時間順序檢查過合法性），再改其他欄位。
-            if let numberOption, let newNumber = diveNumber {
-                DiveNumbering.apply(newNumber: newNumber, to: dive,
-                                    in: DiveNumbering.allDives(in: modelContext), option: numberOption)
-            }
             // 剖面 CSV 的日期是匯入時代填的；使用者改過日期 ⇒ 視為已核對，恢復參與殘氮鏈。
             // 使用者核對過的欄位（剖面 CSV 日期、氣體）標為已確認，見 `DiveLog.userEditConfirmations`。
             if let extras = dive.userEditConfirmations(newDateTime: entryTime,
@@ -1043,6 +1130,16 @@ struct DiveLogEditSheet: View {
             dive.environmentType  = environmentType
             dive.notes  = notes.trimmingCharacters(in: .whitespaces)
             if let diveMode { dive.diveModeValue = diveMode }   // 空白＝沒選 ⇒ 不改
+            // v1.5 潛水編號：在新的日期與模式寫入**之後**套用（`save()` 用存檔後的位置檢查過合法性，PM 2026-12-14 B）。
+            // 換位置／改回水肺 ⇒ 在新位置插入、撞號往後推（同新增）；同位置改號 ⇒ 使用者選的選項。
+            if let newNumber = diveNumber {
+                if insertAtNewPosition {
+                    DiveNumbering.insert(number: newNumber, for: dive, existing: DiveNumbering.allDives(in: modelContext))
+                } else if let numberOption {
+                    DiveNumbering.apply(newNumber: newNumber, to: dive,
+                                        in: DiveNumbering.allDives(in: modelContext), option: numberOption)
+                }
+            }
 
             // Environment Details
             dive.weather = weather
@@ -1064,11 +1161,19 @@ struct DiveLogEditSheet: View {
             dive.cylinderEndPressure = cylinderEndPressure
 
             dive.updatedAt = Date()
-            // 模式改成自由潛水／浮潛 ⇒ 清掉編號；改回水肺 ⇒ 依時間位置帶號，撞號的往後推到空號為止。
-            DiveNumbering.assignMissing(in: DiveNumbering.allDives(in: modelContext))
+            // 模式改成自由潛水／浮潛 ⇒ 清掉編號；改回水肺 ⇒ 依時間位置帶號，撞號的往後推到空號為止（推了就提醒）。
+            let all = DiveNumbering.allDives(in: modelContext)
+            let snapshot = DiveNumbering.numberSnapshot(of: all)
+            DiveNumbering.assignMissing(in: all)
+            renumberedFrom = DiveNumbering.firstShiftedNumber(since: snapshot, in: all)
+            savedNumber = dive.diveNumber ?? 0
         }
 
-        dismiss()
+        if renumberedFrom != nil, savedNumber > 0 {
+            showsRenumberNotice = true      // 按「好」才關頁
+        } else {
+            dismiss()
+        }
     }
 
     private func buildGasMixJSON() -> String {

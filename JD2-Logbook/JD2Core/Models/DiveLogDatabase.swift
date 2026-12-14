@@ -251,7 +251,7 @@ final class DiveLogDatabase {
         let existing = try fetchAllDives()
         let (kept, skippedCount) = dedupeBackupEntries(backup.dives, against: existing)
         // v1.5 潛水編號：資料庫原本沒有任何編號（新裝置還原）⇒ 沿用備份的編號；
-        // 已有編號 ⇒ 還原的紀錄視同新紀錄，接在最大編號之後（避免與既有編號重疊）。
+        // 已有編號 ⇒ 還原的紀錄視同新紀錄，依日期位置插號、撞號往後推（`assignMissing`，PM 2026-12-13；備份 UI 隱藏，不跳提醒）。
         let keepBackupNumbers = DiveNumbering.maxNumber(in: existing) == 0
         for entry in kept {
             let dive = entry.makeDiveLog()

@@ -79,7 +79,7 @@ final class DiveListFilterTests: XCTestCase {
     func testOnlyPresentOptionsAreListedInFixedOrder() {
         let dives = [makeDive(gasJSON: "{\"nitrox\":{\"fO2\":0.32}}"), makeDive(), makeDive(mode: .snorkel)]
         XCTAssertEqual(DiveListFilter.availableGases(in: dives), [.air, .nitrox], "沒有 trimix／未知氣體 ⇒ 不列")
-        XCTAssertEqual(DiveListFilter.availableModes(in: dives), [.scuba, .snorkel])
+        XCTAssertEqual(DiveListFilter.availableModes(in: dives), [.scuba], "浮潛不列（PM 2026-12-14）")
         XCTAssertEqual(DiveListFilter.availableGases(in: []), [])
     }
 

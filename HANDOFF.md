@@ -17,7 +17,7 @@
   - 備份：`~/Desktop/JD2-Logbook-backup-20261213/`（iPhone 與 Mac 的 1.4 原始資料）。
 
 ## 進行中的決策（尚未定案）
-- **留空／匯入／改回水肺依日期位置帶號**：12-13 由 PM 例子推論（取代 12-12 (b)「最大號＋1」），已告知 PM、未得明確同意。若 PM 要回到「最大號＋1」：改 `DiveNumbering.assignMissing`、`suggestedNumber`，測試 `testPMExampleOlderNewDiveTakesPositionAndPushesLater`、`testImportBatchInterleavedKeepsOrder`。
+- ~~留空／匯入依日期位置帶號~~：PM 2026-12-14 定案＋沒空號跳提醒（決策檔補充五，已實作、未提交時見 `git status`）。
 - 編輯時清空潛水時間那一刻，出水時間顯示等於入水時間（存不進去）——是否改顯示「–」，PM 未回覆。
 - What's New v1.5 是否寫潛水編號／評分邀請；P23／A19 措辭；iOS 英文關鍵字——都在 `SUBMISSION_CHECK_NEXT.md` 最上段。
 

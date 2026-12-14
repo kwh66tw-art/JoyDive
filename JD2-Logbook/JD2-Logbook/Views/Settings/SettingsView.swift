@@ -20,6 +20,10 @@ struct SettingsView: View {
     @State private var showRestoreAlert       = false
     @State private var restoreAlertMessage    = ""
     #endif
+    #if DEBUG
+    /// 開發工具「檢查編號順序」結果（PM 2026-12-14）；nil＝沒在顯示。
+    @State private var numberOrderReport: String?
+    #endif
 
     // v1.2：Export/Import Backup 功能尚未經過完整測試，這版先隱藏 UI、保留程式碼，
     // 下一版驗證過再開放。要重新開放：把這個常數改回 true 即可，不需要改動其他任何地方。
@@ -288,6 +292,30 @@ struct SettingsView: View {
                     #if os(macOS)
                     .buttonStyle(.borderless)
                     #endif
+
+                    // v1.5：列出依時間排序後編號順序顛倒或重號的水肺紀錄（唯讀）。開發工具只給 PM 測試用，不翻譯。
+                    Button {
+                        let found = DiveNumbering.orderViolations(in: DiveNumbering.allDives(in: DiveLogDatabase.shared.context))
+                        let formatter = DateFormatter()
+                        formatter.dateFormat = "yyyy/MM/dd HH:mm"
+                        numberOrderReport = found.isEmpty ? "沒有順序顛倒或重號的紀錄。" :
+                            "共 \(found.count) 處：\n" + found.map {
+                                "#\($0.earlierNumber)（\(formatter.string(from: $0.earlierDate))）之後是 #\($0.laterNumber)（\(formatter.string(from: $0.laterDate))）"
+                            }.joined(separator: "\n")
+                    } label: {
+                        Label { Text(verbatim: "檢查編號順序") } icon: { Image(systemName: "arrow.up.arrow.down") }
+                    }
+                    #if os(macOS)
+                    .buttonStyle(.borderless)
+                    #endif
+                    .alert(Text(verbatim: "編號順序"), isPresented: Binding(
+                        get: { numberOrderReport != nil },
+                        set: { if !$0 { numberOrderReport = nil } }
+                    )) {
+                        Button(String("OK")) { numberOrderReport = nil }
+                    } message: {
+                        Text(verbatim: numberOrderReport ?? "")
+                    }
 
                     // 獨立於真正的 isPremium/StoreKit 狀態，只影響廣告顯示，
                     // 不會被 refreshPurchaseStatus() 覆寫回去（見 PurchaseManager 註解）。

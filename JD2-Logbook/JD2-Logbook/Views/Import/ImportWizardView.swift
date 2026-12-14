@@ -45,6 +45,10 @@ struct ImportWizardView: View {
     @State private var celebratedMilestone: Int? = nil
     /// 本次匯入有慶祝 ⇒ 按「完成」時不問評分（與手動新增一致，不消耗本版的評分機會）。
     @State private var milestoneReachedThisImport = false
+    /// 匯入依日期插號、沒空號可插 ⇒ 後面既有編號往後推的筆數（PM 2026-12-14：跳訊息提醒）。提醒先、慶祝後。
+    @State private var renumberedFrom = 0
+    @State private var showsRenumberNotice = false
+    @State private var milestoneAfterNotice: Int? = nil
 
     private let coordinator = ImportCoordinator(database: DiveLogDatabase.shared)
 
@@ -79,6 +83,15 @@ struct ImportWizardView: View {
             PremiumAwareAdBanner(adUnitID: AdUnitID.importBanner)
         }
         .milestoneCelebration($celebratedMilestone)
+        .alert(languageManager.localized("Dive Numbers Updated"), isPresented: $showsRenumberNotice) {
+            Button(languageManager.localized("OK"), role: .cancel) {
+                celebratedMilestone = milestoneAfterNotice
+                milestoneAfterNotice = nil
+            }
+        } message: {
+            Text(verbatim: String(format: languageManager.localized("Dives were numbered by date. The former #%lld and later dives were renumbered in order."),
+                                  locale: languageManager.locale, renumberedFrom))
+        }
         .navigationTitle(Text(verbatim: languageManager.localized("Import Dives")))
         #if os(iOS)
         .navigationBarTitleDisplayMode(.large)
@@ -617,7 +630,9 @@ struct ImportWizardView: View {
         var totalSkipped = 0
         var failures: [ImportFailure] = []
         let context = DiveLogDatabase.shared.context
-        let previousMax = DiveNumbering.maxNumber(in: DiveNumbering.allDives(in: context))
+        let before = DiveNumbering.allDives(in: context)
+        let previousMax = DiveNumbering.maxNumber(in: before)
+        let snapshot = DiveNumbering.numberSnapshot(of: before)
 
         for (index, file) in tempFiles.enumerated() {
             step = .importing(current: index + 1, total: total, fileName: file.name)
@@ -643,8 +658,15 @@ struct ImportWizardView: View {
         // v1.5：匯入讓編號跨過門檻 ⇒ 在完成頁上慶祝（第一次匯入不慶祝，規則見 `DiveNumbering.importMilestone`）。
         if !allImported.isEmpty {
             let newMax = DiveNumbering.maxNumber(in: DiveNumbering.allDives(in: context))
-            celebratedMilestone = DiveNumbering.importMilestone(previousMax: previousMax, newMax: newMax)
-            milestoneReachedThisImport = celebratedMilestone != nil
+            let milestone = DiveNumbering.importMilestone(previousMax: previousMax, newMax: newMax)
+            milestoneReachedThisImport = milestone != nil
+            if let first = DiveNumbering.firstShiftedNumber(since: snapshot, in: DiveNumbering.allDives(in: context)) {
+                renumberedFrom = first
+                milestoneAfterNotice = milestone
+                showsRenumberNotice = true
+            } else {
+                celebratedMilestone = milestone
+            }
         }
     }
 
