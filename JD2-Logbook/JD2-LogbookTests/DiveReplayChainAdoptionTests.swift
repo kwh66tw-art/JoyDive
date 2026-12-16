@@ -279,6 +279,84 @@ final class DiveReplayChainAdoptionTests: XCTestCase {
         XCTAssertTrue(csv.hasUnknownDateTime, "舊版匯入沒有標記，但此格式本來就沒有日期")
     }
 
+    // MARK: - PM 2026-12-16 前導鏈裁示（先排除、再取最近 64 筆）
+
+    private func memoryContext() throws -> (ModelContext, ModelContainer) {
+        let container = try ModelContainer(for: DiveLog.self, configurations: ModelConfiguration(isStoredInMemoryOnly: true))
+        return (ModelContext(container), container)
+    }
+
+    /// 例 1：96h 內 70 筆自由潛水＋1 筆水肺（目標前 2h）⇒ 前導＝那 1 筆水肺（原本前 64 筆全是自由潛水 ⇒ 空）。
+    func testFreedivesDoNotCrowdOutNearestScubaDive() throws {
+        let (context, container) = try memoryContext(); _ = container
+        let target = makeDive(at: Date(timeIntervalSince1970: 1_700_000_000))
+        context.insert(target)
+        for i in 0..<70 {
+            let free = makeDive(at: target.dateTime.addingTimeInterval(-90 * 3600 + Double(i) * 600), depth: 10, seconds: 60)
+            free.diveModeValue = .free
+            context.insert(free)
+        }
+        let scuba = makeDive(at: target.dateTime.addingTimeInterval(-2 * 3600))
+        context.insert(scuba)
+        let preceding = DiveReplayChainQuery.precedingDives(of: target, in: context)
+        XCTAssertEqual(preceding.map(\.dateTime), [scuba.dateTime])
+    }
+
+    /// 例 2：目標本身日期代填 ⇒ 前導空；使用者改過日期（confidence=user）⇒ 照常取。
+    func testUnknownDateTargetHasNoPrecedingDives() throws {
+        let (context, container) = try memoryContext(); _ = container
+        let target = makeDive(at: Date(timeIntervalSince1970: 1_700_000_000))
+        target.sourceFormat = "csv-profile"
+        target.importExtrasJSON = #"{"dateTimeConfidence":"unknown"}"#
+        context.insert(target)
+        for h in [3.0, 6.0, 9.0] { context.insert(makeDive(at: target.dateTime.addingTimeInterval(-h * 3600))) }
+        XCTAssertTrue(DiveReplayChainQuery.precedingDives(of: target, in: context).isEmpty)
+        target.importExtrasJSON = #"{"dateTimeConfidence":"user"}"#
+        XCTAssertEqual(DiveReplayChainQuery.precedingDives(of: target, in: context).count, 3)
+    }
+
+    /// 例 3：65 筆水肺（每 1h）⇒ 最接近目標的 64 筆、時間遞增（丟掉最早那筆）。
+    /// 例 4：10 筆水肺＋5 筆日期代填＋3 筆浮潛 ⇒ 那 10 筆。
+    func testKeepsNearestSixtyFourAndExcludesBeforeTruncating() throws {
+        let (context, container) = try memoryContext(); _ = container
+        let target = makeDive(at: Date(timeIntervalSince1970: 1_700_000_000))
+        context.insert(target)
+        let scuba = (1...65).map { makeDive(at: target.dateTime.addingTimeInterval(-Double($0) * 3600), depth: 10, seconds: 600) }
+        scuba.forEach(context.insert)
+        let preceding = DiveReplayChainQuery.precedingDives(of: target, in: context)
+        XCTAssertEqual(preceding.count, DiveReplayChainQuery.candidateLimit)
+        XCTAssertEqual(preceding.first?.dateTime, scuba[63].dateTime, "最早的第 65 筆被丟掉")
+        XCTAssertEqual(preceding.last?.dateTime, scuba[0].dateTime)
+        XCTAssertEqual(preceding.map(\.dateTime), preceding.map(\.dateTime).sorted())
+
+        let (c2, k2) = try memoryContext(); _ = k2
+        let t2 = makeDive(at: target.dateTime); c2.insert(t2)
+        for i in 1...10 { c2.insert(makeDive(at: t2.dateTime.addingTimeInterval(-Double(i) * 3600))) }
+        for i in 1...5 {
+            let csv = makeDive(at: t2.dateTime.addingTimeInterval(-Double(i) * 1800)); csv.sourceFormat = "csv-profile"; c2.insert(csv)
+        }
+        for i in 1...3 {
+            let snorkel = makeDive(at: t2.dateTime.addingTimeInterval(-Double(i) * 2400)); snorkel.diveModeValue = .snorkel; c2.insert(snorkel)
+        }
+        XCTAssertEqual(DiveReplayChainQuery.precedingDives(of: t2, in: c2).count, 10)
+    }
+
+    /// 列表篩選（`precedingIndices`，輸入全部紀錄）與詳細頁（資料庫查詢）結果相同。
+    func testListAndDetailPickTheSamePrecedingDives() throws {
+        let (context, container) = try memoryContext(); _ = container
+        let target = makeDive(at: Date(timeIntervalSince1970: 1_700_000_000))
+        context.insert(target)
+        for i in 0..<70 {
+            let free = makeDive(at: target.dateTime.addingTimeInterval(-80 * 3600 + Double(i) * 600)); free.diveModeValue = .free; context.insert(free)
+        }
+        for h in [1.0, 30.0, 95.0, 100.0] { context.insert(makeDive(at: target.dateTime.addingTimeInterval(-h * 3600))) }
+        let all = try context.fetch(FetchDescriptor<DiveLog>(sortBy: [SortDescriptor(\.dateTime)]))
+        let list = DiveReplayChainQuery.precedingDives(of: target, inAscending: all).map(\.dateTime)
+        let detail = DiveReplayChainQuery.precedingDives(of: target, in: context).map(\.dateTime)
+        XCTAssertEqual(list, detail)
+        XCTAssertEqual(list.count, 3)
+    }
+
     // MARK: - ③ 前導潛水查詢（96h 窗口）
 
     func testPrecedingDivesQueryWindow() throws {

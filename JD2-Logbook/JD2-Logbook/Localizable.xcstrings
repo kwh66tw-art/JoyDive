@@ -1214,6 +1214,36 @@
         }
       }
     },
+    "Couldn't save this dive. Please try again." : {
+      "comment" : "Alert when saving a dive to the database fails (audit R-06, 2026-12-16).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn't save this dive. Please try again."
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn't save this dive. Please try again."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ダイブを保存できませんでした。もう一度お試しください。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "無法儲存這筆潛水，請再試一次。"
+          }
+        }
+      }
+    },
     "Dives were numbered by date. The former #%lld and later dives were renumbered in order." : {
       "comment" : "v1.5 dive number (PM 2026-12-14, docs/decisions/D-2026-12-12-潛水編號規格.md 補充五). Alert on the import result page when imported dives were numbered by date and no free number existed. %lld = smallest original number of the dives that moved.",
       "extractionState" : "manual",
@@ -1270,6 +1300,36 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "後續潛水依序變動"
+          }
+        }
+      }
+    },
+    "The date of this dive is unknown, so earlier dives are not included in this calculation." : {
+      "comment" : "Dive detail, tissue loading section: shown when the dive's date was filled in at import (no real date), so earlier dives are not chained (PM 2026-12-16).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The date of this dive is unknown, so earlier dives are not included in this calculation."
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The date of this dive is unknown, so earlier dives are not included in this calculation."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このダイブの日付が不明なため、それ以前のダイブは計算に含めていません。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "這筆潛水的日期不明，計算時未納入先前的潛水。"
           }
         }
       }

@@ -993,8 +993,10 @@ struct DiveLogEditSheet: View {
         switch options.count {
         case 0:
             showInvalidNumber(previous: DiveNumbering.neighbors(of: dive, in: all).previous ?? 0)
-        case 1:
-            performSave(numberOption: options[0])
+        case 1 where options == [.onlyThis]:
+            performSave(numberOption: .onlyThis)
+        // 稽核 R-09③（2026-12-16）：只有「後續依序變動」可選（撞到後一筆）時也要問——原本直接推號，
+        // 專為這種情況寫的說明「This number is not lower than the next dive…」永遠顯示不到。
         default:
             numberOptions = options
             showsNumberDialog = true
@@ -1169,6 +1171,15 @@ struct DiveLogEditSheet: View {
             savedNumber = dive.diveNumber ?? 0
         }
 
+        // 稽核 R-06（2026-12-16）：主動寫入資料庫，不只靠自動存檔（存完立刻結束 App 可能沒寫進去）；
+        // 失敗就提示、不關頁（刪除流程原本就有 save()）。
+        do {
+            try modelContext.save()
+        } catch {
+            invalidNumberMessage = languageManager.localized("Couldn't save this dive. Please try again.")
+            showsNumberInvalid = true
+            return
+        }
         if renumberedFrom != nil, savedNumber > 0 {
             showsRenumberNotice = true      // 按「好」才關頁
         } else {

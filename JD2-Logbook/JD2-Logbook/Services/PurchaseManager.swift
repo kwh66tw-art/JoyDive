@@ -192,8 +192,11 @@ final class PurchaseManager {
             case .verified(let t):
                 transaction = t
             case .unverified(let t, let error):
+                // 稽核 R-01（2026-12-16）：驗證失敗的交易只結束、不改付費狀態——與 performPurchase／
+                // refreshPurchaseStatus 一致（原本照樣 setIsPremium，等於未驗證也解鎖）。
                 print("[PurchaseManager] Unverified transaction \(t.productID): \(error)")
-                transaction = t
+                await t.finish()
+                continue
             }
 
             // 先處理業務邏輯，再 finish（不可反轉順序）

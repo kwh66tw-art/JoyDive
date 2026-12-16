@@ -207,18 +207,21 @@ enum DiveReplayChainQuery {
     /// 只負責給候選集合——真正的窗口過濾、排序與保守上界截斷都由
     /// `DiveReplayEngine.replayChain` 自己做（96h 是殘氮物理上界，**不是** 12h
     /// 系列判定窗口，兩者概念不同、不得共用同一個常數）。
-    /// 96h 內不可能有更多真實潛水；防呆上界（取窗口內最早的這麼多筆）。
+    /// 96h 內不可能有更多真實水肺潛水；防呆上界——**先排除不參與的紀錄，再取最接近目標的這麼多筆**
+    /// （PM 2026-12-16 裁示；原「取窗口內最早的這麼多筆」作廢，見 `precedingIndices`）。
     static let candidateLimit = 64
 
     /// 詳細頁用：從資料庫取窗口內紀錄，再交給 `precedingDives(of:inAscending:)` 挑——挑法只有那一份。
     @MainActor
     static func precedingDives(of target: DiveLog, in context: ModelContext) -> [DiveLog] {
         let (windowStart, targetStart) = window(of: target)
-        var descriptor = FetchDescriptor<DiveLog>(
+        // 不設 fetchLimit（PM 2026-12-16）：資料庫層截斷會發生在排除之前。`hasUnknownDateTime` 由
+        // `importExtrasJSON`（JSON 字串）＋`sourceFormat` 計算，寫不進 #Predicate ⇒ 取整個 96h 窗口，
+        // 在記憶體裡先排除再截斷。窗口本身是時間範圍，筆數有物理上限，不構成效能問題。
+        let descriptor = FetchDescriptor<DiveLog>(
             predicate: #Predicate { $0.dateTime >= windowStart && $0.dateTime < targetStart },
             sortBy: [SortDescriptor(\.dateTime, order: .forward)]
         )
-        descriptor.fetchLimit = candidateLimit
         let fetched = (try? context.fetch(descriptor)) ?? []
         return precedingDives(of: target, inAscending: fetched)
     }
@@ -226,21 +229,30 @@ enum DiveReplayChainQuery {
     /// 前導候選的唯一挑法（v1.4 A3 條件 1：詳細頁與列表篩選共用，不得各寫一份）。
     ///
     /// - Parameter sorted: 依 `dateTime` **遞增**排序的紀錄（可以是全部紀錄，也可以是已取好的窗口）。
-    /// 窗口 `[target − 96h, target)`、取最早 `candidateLimit` 筆、排除目標本身與日期代填的紀錄。
+    /// 窗口 `[target − 96h, target)`；先排除目標本身、日期代填、閉氣（自由潛水／浮潛）的紀錄，
+    /// 再取最接近目標的 `candidateLimit` 筆，輸出依時間遞增。目標本身日期代填 ⇒ 空。
+    /// PM 2026-12-16 裁示：「自由潛水直接排除，不參與前導計算」「日期是代填值的紀錄當目標時，不疊加前導」。
+    /// 原本先取最早 64 筆再排除 ⇒ 被排除的紀錄占名額，最接近、殘氮最高的水肺前導反被截掉（低估）。
+    /// 閉氣前導 Kit 也會濾（`DiveReplay` 的 `isBreathHold` 過濾），這裡提前到截斷之前，Kit 那道保留。
     static func precedingDives(of target: DiveLog, inAscending sorted: [DiveLog]) -> [DiveLog] {
         precedingIndices(of: target, inAscending: sorted).map { sorted[$0] }
     }
 
     /// 同上，回傳 `sorted` 內的索引（列表篩選用：輸入映射每筆只做一次，見 `TissueLoadingSupport`）。
     static func precedingIndices(of target: DiveLog, inAscending sorted: [DiveLog]) -> [Int] {
+        // 目標日期是代填值 ⇒ 它在時間軸上的位置不真實，前導鏈也是假的（詳細頁另顯示說明句）。
+        guard !target.hasUnknownDateTime else { return [] }
         let (windowStart, targetStart) = window(of: target)
         let lower = firstIndex(in: sorted) { $0.dateTime >= windowStart }
         let upper = firstIndex(in: sorted) { $0.dateTime >= targetStart }
         guard lower < upper else { return [] }
         let targetID = target.persistentModelID
         // PM 2026-10-06 裁示 B：日期是代填值的紀錄（剖面 CSV）不參與殘氮鏈——它的時間不是潛水發生的時間。
-        return (lower..<min(upper, lower + candidateLimit))
-            .filter { sorted[$0].persistentModelID != targetID && !sorted[$0].hasUnknownDateTime }
+        let eligible = (lower..<upper).filter {
+            let dive = sorted[$0]
+            return dive.persistentModelID != targetID && !dive.hasUnknownDateTime && !dive.diveModeValue.isBreathHold
+        }
+        return Array(eligible.suffix(candidateLimit))
     }
 
     private static func window(of target: DiveLog) -> (start: Date, end: Date) {

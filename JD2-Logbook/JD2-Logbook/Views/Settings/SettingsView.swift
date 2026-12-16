@@ -580,6 +580,10 @@ struct PremiumUpgradeSheet: View {
             } message: {
                 Text(restoreAlertMessage)
             }
+            // 稽核 R-07（2026-12-16）：App 啟動時沒網路 ⇒ 價格沒載到、購買鈕一直停用。開啟這頁時重抓一次。
+            .task {
+                if purchaseManager.premiumProduct == nil { await purchaseManager.loadProducts() }
+            }
         }
     }
 }

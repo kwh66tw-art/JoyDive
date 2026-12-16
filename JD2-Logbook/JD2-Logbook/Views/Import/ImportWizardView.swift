@@ -116,6 +116,9 @@ struct ImportWizardView: View {
                 UTType(filenameExtension: "dat")  ?? .plainText,  // Reefnet Sensus
                 UTType(filenameExtension: "sql")  ?? .database,   // Diving Log 6.0
                 UTType(filenameExtension: "sqlite") ?? .database,
+                // 稽核 R-08（2026-12-16）：支援清單有列、選資料夾也收，但選檔視窗原本選不到。
+                .zip,                                             // UDDF（ZIP 包裝）
+                UTType(filenameExtension: "db")   ?? .database,  // Diving Log 6.0
                 .plainText   // .txt（DAN DL7 / Cressi 等文字格式的相容副檔名）
             ],
             allowsMultipleSelection: true

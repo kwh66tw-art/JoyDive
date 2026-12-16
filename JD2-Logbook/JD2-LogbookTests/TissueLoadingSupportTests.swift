@@ -152,10 +152,16 @@ final class TissueLoadingSupportTests: XCTestCase {
         let sorted = try context.fetch(FetchDescriptor<DiveLog>(sortBy: [SortDescriptor(\.dateTime, order: .forward)]))
 
         let picked = DiveReplayChainQuery.precedingDives(of: target, inAscending: sorted)
-        XCTAssertEqual(picked.first?.location, "edge", "剛好 96h 前算在窗口內")
         XCTAssertFalse(picked.contains { ["outside", "same-time", "after", "target", "csv"].contains($0.location) })
-        // 窗口內共 1(edge)+1(csv)+70 = 72 筆 ⇒ 取最早 64 筆，再排除 csv ⇒ 63 筆
-        XCTAssertEqual(picked.count, DiveReplayChainQuery.candidateLimit - 1)
+        // PM 2026-12-16：先排除 csv，再取最接近目標的 64 筆 ⇒ 窗口內可用 1(edge)+70 = 71 筆，最早的 7 筆（含 edge）被丟掉。
+        // （原規則「取最早 64 筆再排除 ⇒ 63 筆、edge 在第一筆」作廢。）
+        XCTAssertEqual(picked.count, DiveReplayChainQuery.candidateLimit)
+        XCTAssertEqual(picked.last?.location, "many-69")
+        XCTAssertEqual(picked.first?.location, "many-6")
+        // 窗口邊界：剛好 96h 前算在窗口內（不受 64 筆截斷影響的情境）。
+        let fewSorted = sorted.filter { !$0.location.hasPrefix("many-") }
+        XCTAssertEqual(DiveReplayChainQuery.precedingDives(of: target, inAscending: fewSorted).map(\.location), ["edge"],
+                       "剛好 96h 前算在窗口內，96h 外、同時間、之後、代填日期都不算")
         XCTAssertEqual(picked.map(\.persistentModelID),
                        DiveReplayChainQuery.precedingDives(of: target, in: context).map(\.persistentModelID))
     }

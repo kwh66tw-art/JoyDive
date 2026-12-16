@@ -134,6 +134,12 @@ struct DiveAnalysisView: View {
                     environment: dive.replayEnvironment
                 ))
             }
+            // PM 2026-12-16：日期代填的紀錄不疊加前導（`DiveReplayChainQuery.precedingIndices`）——不悄悄空白，說明原因。
+            if anomaly == nil, replay != nil, dive.hasUnknownDateTime {
+                Text(verbatim: languageManager.localized("The date of this dive is unknown, so earlier dives are not included in this calculation."))
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
 
             if replay != nil {
                 hintRow
