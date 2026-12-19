@@ -50,9 +50,11 @@
 - **目標上線**：v1.4 已上架（以 Kit v9.8.0／v0.8.3 送審）；下一版未排程（待辦見 `HANDOFF.md`）。
 - **v1.5 開發中（2026-12-12 起，未排程送審；PM 2026-12-14 同意補記）**：系統評分邀請、macOS 日誌工具列固定、
   潛水編號＋里程碑慶祝＋自動編號設定（schema V1_4 → V1_5，新增 `DiveLog.diveNumber`；規格
-  `docs/decisions/D-2026-12-12-潛水編號規格.md`）、列表卡片 #N、新增頁灰字提示。變更見 `CHANGELOG.md` [Unreleased]，
-  送審前待辦見 `docs/SUBMISSION_CHECK_NEXT.md` 最上段；`run_tests.sh logbook` **295/0/1**（2026-12-14 晚，DiveKit v9.21.0／
-  DiveImportKit v0.10.0；早上 285/0/1 經總指揮 JD2-Fami_03 獨立重跑相符）。版號仍 1.4（5），送審時改 1.5（6）。
+  `docs/decisions/D-2026-12-12-潛水編號規格.md`）、列表卡片 #N、新增頁灰字提示、12-16 外部稽核修正與殘氮前導鏈更正、
+  12-19 App Icon 改「JD」（Icon Composer `.icon`）、稽核第二／三組（輸入範圍防呆、重編號提示、多語修正）、自潛時間分＋秒。
+  變更見 `CHANGELOG.md` [Unreleased]，送審前待辦見 `docs/SUBMISSION_CHECK_NEXT.md` 最上段；`run_tests.sh logbook`
+  **308/0/1**（2026-12-19，DiveKit v9.21.0／DiveImportKit v0.10.0；經總指揮 JD2-Fami_03 獨立重跑相符；
+  前次 12-14 晚 295/0/1）。版號仍 1.4（5），送審時改 1.5（6）。
 - **App 類別**：運動（`LSApplicationCategoryType = public.app-category.sports`，PM 2026-10-10；
   ASC 主類別已於 2026-10-10 改為 Sports——由 App-lb 在建立 1.3 版本草稿後自動化操作，PM 10/18 確認）。
 - **平台**：iOS 17.0+ / macOS 14.0+，Swift 6

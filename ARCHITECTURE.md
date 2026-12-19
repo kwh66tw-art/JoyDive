@@ -50,6 +50,9 @@ SPM 套件外部引用，本地 JD2Core/Algorithm **僅存 `DiveReplayInput.swif
 | `DiveLogBackup.swift` | Export/Import 備份格式（v1.1 新增），供裝置間搬移/還原完整資料庫。 |
 | `DiveLogDatabase.swift` | ModelContainer 單例，`DiveLogDatabase.shared.modelContainer` 提供全 App 存取。 |
 | `UnitSystem.swift` | 公制／英制單位系統（v1.2）；內部儲存永遠是公制，只負責顯示層與輸入層的雙向換算。 |
+| `DiveLogSchema.swift` | SwiftData 版本化 schema（V1_0／V1_2／V1_3／V1_4／V1_5）與遷移計劃（v1.4 A1 起；v1.5 新增 `diveNumber`）。 |
+| `DiveNumbering.swift` | 潛水編號（Dive #）規則，純函式（v1.5，`docs/decisions/D-2026-12-12-潛水編號規格.md`）。 |
+| `DiveInputLimits.swift` | 新增／編輯頁欄位輸入範圍（本專案決定，PM 2026-12-19 稽核 R-09⑤b）。 |
 
 > **2026-10-17 修正**：本表原還列了 `DiveSettings`／`GasMix`／`DiveEnvironment`／`SimulatedDiveProfile` 四個檔案，
 > 實測（`find JD2-Logbook -name`）本 repo 都沒有——F5 之後這四個型別屬統一 `DiveKit`
@@ -113,12 +116,24 @@ path 引用 `../../_JD2-family/DiveKit`，見下方「SPM 依賴」）。**剖�
 
 | 檔案 | 說明 |
 |---|---|
-| `Extensions.swift` | 共用型別擴充。 |
-| `MockDataSeeder.swift` | 開發/測試用假資料產生器。 |
+| `MockDataSeeder.swift` | 開發/測試用假資料產生器（整檔 `#if DEBUG`）。 |
+| `DiveListFilter.swift` | v1.4 A3 列表篩選（氣體、潛水類型、組織負荷）。 |
+| `TissueLoadingJudge.swift` | v1.4 A3「組織負荷」篩選的逐步判定（執行順序、分段、快取）。 |
+| `DiveLog+Search.swift` | v1.4 A2 列表搜尋（潛點＋備註＋潛伴＋標籤）。 |
+| `DiveLog+EnvironmentDisplay.swift` | 水域類型顯示字串（詳細頁與地圖面板共用）。 |
+| `DiveLog+SourceFormatDisplay.swift` | 來源格式顯示名稱（詳細頁與地圖卡片共用，2026-12-19 W-05）。 |
+| `DiveTimeDisplay.swift` | 自由潛水時間「分＋秒」顯示與讀屏文字（2026-12-19）。 |
+| `GasMix+LocalizedDisplay.swift` | 氣體混合顯示名稱。 |
+| `ImportExtraDisplay.swift` | 「原始匯入資料」值轉可讀文字（v1.4 C）。 |
+
+> **2026-12-19 修正**：本表原列 `Extensions.swift`，本 repo 實測（`find -name Extensions.swift`）不存在，已移除；其餘檔案依 `ls JD2Core/Utilities` 補齊。
 
 ### Services
 
 - `PurchaseManager.swift` — StoreKit 2 IAP 管理，`@Observable`，提供 `isPremium` 狀態給全 App
+- `AppLanguageManager.swift` — App 內語言切換
+- `ReviewPromptPolicy.swift` — 系統評分邀請時機（v1.5）
+- `UserLocationProvider.swift` — 地圖「回到我的位置」定位
 
 ---
 
@@ -137,9 +152,9 @@ DiveLog（@Model）
 ├── diveTimeSeconds: Int
 ├── entryTime / exitTime: Date?
 ├── gasMixJSON: String                  (GasMix enum 的 JSON 編碼，非 embedded)
-├── waterTemperature: Double            (攝氏)
+├── waterTemperature: Double?           (攝氏；nil = 未記錄，C2 2026-09-07)
 ├── airTemperature: Double?
-├── environmentType: String             ("seawater"/"freshwater"/"altitude")
+├── environmentType: String?            ("seawater"/"freshwater"；nil = 未記錄；"altitude" 為舊標籤)
 ├── surfacePressureBar: Double = 1.0    (高海拔環境用)
 ├── metersPerBar: Double = 10.0
 ├── weather / surfaceCondition / waterflow: String?
@@ -151,7 +166,9 @@ DiveLog（@Model）
 ├── notes: String = ""
 ├── profileSamplesJSON: String = "[]"   (JSON 編碼 [DiveProfileSample]，短 key t/d/w)
 ├── sourceFormat: String = "manual"     (匯入來源格式標記)
+├── diveMode: String = "scuba"          ("scuba"/"free"/"snorkel")
 ├── importExtrasJSON: String = "{}"     (匯入來源無對應欄位的原始資料 dump)
+├── diveNumber: Int?                    (潛水編號，只有水肺；v1.5 schema V1_5)
 ├── createdAt / updatedAt: Date
 ```
 
