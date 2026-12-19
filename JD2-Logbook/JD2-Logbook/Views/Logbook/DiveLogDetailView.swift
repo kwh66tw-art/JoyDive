@@ -35,7 +35,8 @@ struct DiveLogDetailView: View {
         // 列表顯示「59 min」、在這裡卻顯示「60 min」，同一個數字換一個畫面就不一樣，
         // 使用者會懷疑資料本身變了。改用跟 DiveRowView 一致的捨去（`diveTimeMinutes`
         // 本身就是 `diveTimeSeconds / 60` 整數除法），兩處統一。
-        "\(dive.diveTimeMinutes) min"
+        // 自潛一律分＋秒（PM 2026-12-19，`DiveTimeDisplay`）；水肺維持整數分鐘。
+        dive.diveModeValue == .free ? DiveTimeDisplay.minutesSecondsText(dive.diveTimeSeconds) : "\(dive.diveTimeMinutes) min"
     }
 
     /// 是否有任何裝備欄位有值（皆無則整個 Equipment 區塊隱藏）
@@ -423,6 +424,11 @@ struct DiveLogDetailView: View {
             color: .orange,
             secondaryColor: .accessibleSecondary
         )
+        // 自潛讀屏用完整單字（DiveStatCell 在 DiveKit，App 層覆寫標籤）；水肺不覆寫。
+        .modifier(SpokenDurationOverride(
+            text: dive.diveModeValue == .free
+                ? "\(languageManager.localized("Dive Time")): \(DiveTimeDisplay.spokenText(dive.diveTimeSeconds, locale: languageManager.locale))"
+                : nil))
     }
 
     // nil = 未記錄（C2，2026-09-07）——留空而非回填假數字，比照
@@ -574,5 +580,17 @@ private struct DetailRow: View {
             gasMixJSON: "\"air\"",
             waterTemperature: 28.0
         ))
+    }
+}
+
+/// 有文字才覆寫讀屏標籤（nil ⇒ 不動元件原本的標籤）。
+private struct SpokenDurationOverride: ViewModifier {
+    let text: String?
+    func body(content: Content) -> some View {
+        if let text {
+            content.accessibilityElement(children: .ignore).accessibilityLabel(text)
+        } else {
+            content
+        }
     }
 }

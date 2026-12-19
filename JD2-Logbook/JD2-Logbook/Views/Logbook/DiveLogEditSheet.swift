@@ -544,8 +544,8 @@ struct DiveLogEditSheet: View {
                     .accessibilityElement(children: .combine)
                     .accessibilityLabel(
                         usesSecondsField
-                            ? String(format: languageManager.localized("Duration: %1$d minutes %2$d seconds"), locale: languageManager.locale,
-                                     durationInput ?? 0, durationSecondsInput ?? 0)
+                            ? String(format: languageManager.localized("Duration: %@"), locale: languageManager.locale,
+                                     DiveTimeDisplay.spokenText(effectiveDiveTimeSeconds, locale: languageManager.locale))
                             : String(format: languageManager.localized("Duration: %d minutes"), locale: languageManager.locale, durationMinutes)
                     )
                     inputProblemRow(.durationMinutes)

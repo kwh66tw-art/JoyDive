@@ -2174,116 +2174,116 @@
         }
       }
     },
-    "Duration: %1$d minutes %2$d seconds" : {
-      "comment" : "v1.5 (PM 2026-12-19, audit R-09). R-09⑤a: VoiceOver label of the free-dive duration row.",
+    "Duration: %@" : {
+      "comment" : "VoiceOver label of the free-dive duration row in the edit sheet (PM 2026-12-19). %@ = full-word duration from the system DateComponentsFormatter, e.g. \"1 minute, 30 seconds\" (handles plurals). Prefix taken from \"Duration: %d minutes\".",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Tauchzeit: %1$d Minuten %2$d Sekunden"
+            "value" : "Tauchzeit: %@"
           }
         },
         "el" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Διάρκεια: %1$d λεπτά %2$d δευτερόλεπτα"
+            "value" : "Διάρκεια: %@"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Duration: %1$d minutes %2$d seconds"
+            "value" : "Duration: %@"
           }
         },
         "en-GB" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Duration: %1$d minutes %2$d seconds"
+            "value" : "Duration: %@"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Tiempo de inmersión: %1$d minutos %2$d segundos"
+            "value" : "Tiempo de inmersión: %@"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Durée de plongée : %1$d minutes %2$d secondes"
+            "value" : "Durée de plongée : %@"
           }
         },
         "hr" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Trajanje: %1$d minuta %2$d sekundi"
+            "value" : "Trajanje: %@"
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Durasi: %1$d menit %2$d detik"
+            "value" : "Durasi: %@"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Tempo di immersione: %1$d minuti %2$d secondi"
+            "value" : "Tempo di immersione: %@"
           }
         },
         "ja" : {
           "stringUnit" : {
-            "state" : "translated",
-            "value" : "潜水時間：%1$d分%2$d秒"
+            "state" : "needs_review",
+            "value" : "潜水時間：%@"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "다이빙 시간: %1$d분 %2$d초"
+            "value" : "잠수 시간: %@"
           }
         },
         "ms" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Tempoh: %1$d minit %2$d saat"
+            "value" : "Tempoh: %@"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Duur: %1$d minuten %2$d seconden"
+            "value" : "Duur: %@"
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Tempo de mergulho: %1$d minutos %2$d segundos"
+            "value" : "Tempo de mergulho: %@"
           }
         },
         "th" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "ระยะเวลา: %1$d นาที %2$d วินาที"
+            "value" : "ระยะเวลา: %@"
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Thời gian lặn: %1$d phút %2$d giây"
+            "value" : "Thời gian lặn: %@"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "潜水时间：%1$d分钟%2$d秒"
+            "value" : "潜水时间：%@"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
-            "state" : "translated",
-            "value" : "潛水時間：%1$d分鐘%2$d秒"
+            "state" : "needs_review",
+            "value" : "潛水時間：%@"
           }
         }
       }

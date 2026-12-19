@@ -18,6 +18,7 @@ Format: `[vX.Y.Z] — YYYY-MM-DD`
   - R-10 v1.5 新字串＋兩句上升速率警告補齊 18 語（新譯一律 `needs_review`，PM 審稿後改 `translated`）。
   - R-11 「Slight」水流與水面狀況拆成兩個 key（`Slight (water flow)`）；修正 Slight／Sunny／Wetsuit／Time 多語誤譯（`needs_review`）。
   - `run_tests.sh logbook` 305/0/1。
+- 自由潛水時間一律顯示「分＋秒」（PM 2026-12-19；寫法 PM 定「1min30s／45s」，不滿 1 分省略分、秒補零兩位）：列表、詳細頁、地圖卡片（原本 45 s 顯示「0 min」）；水肺維持整數分鐘（既有「36 min」空格屬 UNIT_FORMAT 送審前校閱項，本批不動）。讀屏用系統 `DateComponentsFormatter` 完整單字（含單複數，例 el「45 δευτερόλεπτα」）；編輯頁讀屏改用新字串 `Duration: %@`，移除無單複數的 `Duration: %1$d minutes %2$d seconds`。`JD2Core/Utilities/DiveTimeDisplay.swift`。`run_tests.sh logbook` 308/0/1。
 
 ### 新增
 - 系統評分邀請（PM 2026-12-12「內建評分邀請先做」，iOS＋macOS）：只用 SwiftUI `\.requestReview`（Guideline 5.6.1 禁止自訂評分畫面）。

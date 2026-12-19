@@ -28,6 +28,8 @@ struct DiveRowView: View {
     }
 
     var durationText: String {
+        // 自潛一律分＋秒（PM 2026-12-19，`DiveTimeDisplay`）；水肺維持整數分鐘。
+        if dive.diveModeValue == .free { return DiveTimeDisplay.minutesSecondsText(dive.diveTimeSeconds) }
         let minutes = dive.diveTimeSeconds / 60
         let hours   = minutes / 60
         let mins    = minutes % 60
@@ -36,6 +38,13 @@ struct DiveRowView: View {
         } else {
             return String(format: "%d min", locale: languageManager.locale, mins)
         }
+    }
+
+    /// 讀屏：自潛用完整單字（「1 minute, 30 seconds」）；水肺沿用顯示字串。
+    private var spokenDurationText: String {
+        dive.diveModeValue == .free
+            ? DiveTimeDisplay.spokenText(dive.diveTimeSeconds, locale: languageManager.locale)
+            : durationText
     }
 
     /// R-058：解碼失敗時不再靜默顯示「Air」，見 `DiveLog.decodedGasMix` 說明。
@@ -203,7 +212,7 @@ struct DiveRowView: View {
 
     private var accessibilityDescription: String {
         let dateStr = languageManager.dateFormatter(dateStyle: .medium).string(from: dive.dateTime)
-        let base = "\(dateStr), \(locationText), \(unitSystem.formatDepth(dive.maxDepth, locale: languageManager.locale)), \(durationText)"
+        let base = "\(dateStr), \(locationText), \(unitSystem.formatDepth(dive.maxDepth, locale: languageManager.locale)), \(spokenDurationText)"
         guard autoNumbering, let number = dive.diveNumber else { return base }
         return "\(languageManager.localized("Dive Number")) \(number), \(base)"
     }
