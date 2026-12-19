@@ -24,6 +24,59 @@ final class DiveNumberingTests: XCTestCase {
 
     // MARK: 補號／新紀錄
 
+    // MARK: R-09④（PM 2026-12-19）：打開自動編號時順序顛倒 ⇒ 可選「依日期時間從 #1 重新編號」
+
+    /// 例：#120（第 1 天）、#5（第 3 天）、自由潛水 #9（第 2 天）、未編號（第 4 天）⇒ 1、nil、2、3。
+    func testRenumberAllByDateStartsAtOneAndClearsNonScuba() {
+        let dives = [dive(3, 5), dive(1, 120), dive(2, 9, mode: .free), dive(4)]
+        XCTAssertFalse(DiveNumbering.orderViolations(in: dives).isEmpty, "前提：#120 比 #5 早卻較大")
+        XCTAssertEqual(DiveNumbering.renumberAllByDate(in: dives), 4)
+        XCTAssertEqual(numbers(dives), [1, nil, 2, 3])
+        XCTAssertTrue(DiveNumbering.orderViolations(in: dives).isEmpty)
+        XCTAssertEqual(DiveNumbering.renumberAllByDate(in: dives), 0, "第二次沒有改動")
+    }
+
+    /// 沿用原來編號＝既有 `assignMissing`：顛倒的編號不動，只補空號。
+    func testKeepExistingNumbersOnlyFillsMissing() {
+        let dives = [dive(1, 5), dive(2, 3), dive(3)]
+        XCTAssertEqual(DiveNumbering.assignMissing(in: dives, autoAssign: true), 1)
+        XCTAssertEqual(numbers(dives), [5, 3, 6])
+    }
+
+    // MARK: R-09⑤（PM 2026-12-19）：輸入範圍（本專案決定）
+
+    func testInputLimitsBoundaries() {
+        XCTAssertTrue(DiveInputLimits.maxDepthMeters.contains(200))
+        XCTAssertFalse(DiveInputLimits.maxDepthMeters.contains(200.1))
+        XCTAssertFalse(DiveInputLimits.maxDepthMeters.contains(-0.5))
+        XCTAssertTrue(DiveInputLimits.diveTimeSeconds.contains(10_800))      // 3 h
+        XCTAssertFalse(DiveInputLimits.diveTimeSeconds.contains(10_801))
+        XCTAssertFalse(DiveInputLimits.diveTimeSeconds.contains(0))
+        XCTAssertTrue(DiveInputLimits.weightKg.contains(12))
+        XCTAssertFalse(DiveInputLimits.weightKg.contains(12.5))
+        XCTAssertFalse(DiveInputLimits.weightKg.contains(-1))
+        XCTAssertTrue(DiveInputLimits.visibilityMeters.contains(80))
+        XCTAssertFalse(DiveInputLimits.visibilityMeters.contains(81))
+        XCTAssertFalse(DiveInputLimits.cylinderPressureBar.contains(351))
+        XCTAssertTrue(DiveInputLimits.waterTemperatureCelsius.contains(-2))
+        XCTAssertFalse(DiveInputLimits.waterTemperatureCelsius.contains(41))
+        XCTAssertTrue(DiveInputLimits.airTemperatureCelsius.contains(-50))
+        XCTAssertFalse(DiveInputLimits.secondsField.contains(60))
+    }
+
+    func testTotalSecondsAndOverflow() {
+        XCTAssertEqual(DiveInputLimits.totalSeconds(minutes: 0, seconds: 45), 45)
+        XCTAssertEqual(DiveInputLimits.totalSeconds(minutes: 1, seconds: 0), 60)
+        XCTAssertNil(DiveInputLimits.totalSeconds(minutes: Int.max / 10, seconds: 0), "分 × 60 溢位")
+        XCTAssertNil(DiveInputLimits.totalSeconds(minutes: Int.max / 60, seconds: Int.max), "加秒溢位")
+    }
+
+    func testEndPressureExceedsStart() {
+        XCTAssertTrue(DiveInputLimits.endPressureExceedsStart(start: 200, end: 210))
+        XCTAssertFalse(DiveInputLimits.endPressureExceedsStart(start: 200, end: 200))
+        XCTAssertFalse(DiveInputLimits.endPressureExceedsStart(start: nil, end: 210), "只填一個不判斷")
+    }
+
     // MARK: 往後推的提醒（PM 2026-12-14：匯入／留空沒空號可插 ⇒ 往後推＋跳訊息提醒）
 
     /// 存進記憶體資料庫的紀錄（`persistentModelID` 才是真的識別碼；匯入前後各 fetch 一次，比照正式路徑）。

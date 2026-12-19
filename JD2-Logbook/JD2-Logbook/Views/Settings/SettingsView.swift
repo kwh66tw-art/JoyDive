@@ -15,6 +15,8 @@ struct SettingsView: View {
     @AppStorage(UnitSystem.storageKey) private var unitSystem = UnitSystem.metric
     /// v1.5 潛水編號：自動編號開關（`DiveNumbering.autoNumberingKey`）。
     @AppStorage(DiveNumbering.autoNumberingKey) private var autoNumbering = DiveNumbering.autoNumberingDefault
+    /// R-09④（PM 2026-12-19）：打開「自動編號」時既有編號順序顛倒 ⇒ 問沿用或重新編號。
+    @State private var showNumberOrderChoice  = false
     #if os(iOS)
     @State private var showPremiumSheet       = false
     @State private var showRestoreAlert       = false
@@ -99,9 +101,25 @@ struct SettingsView: View {
                     }
                     .onChange(of: autoNumbering) { _, isOn in
                         // 打開時立刻補齊沒有編號的水肺紀錄（依時間，接在最大編號之後）；關閉不清既有編號。
-                        if isOn {
+                        // R-09④（PM 2026-12-19）：關閉期間改日期不檢查順序 ⇒ 打開時若既有編號順序顛倒，
+                        // 先問「沿用原來編號」或「依日期時間重新編號（從 #1）」；順序正常不問。
+                        guard isOn else { return }
+                        let context = DiveLogDatabase.shared.context
+                        if DiveNumbering.orderViolations(in: DiveNumbering.allDives(in: context)).isEmpty {
+                            DiveLogDatabase.assignMissingDiveNumbers(context: context, autoAssign: true)
+                        } else {
+                            showNumberOrderChoice = true
+                        }
+                    }
+                    .alert(languageManager.localized("Dive Numbers Out of Order"), isPresented: $showNumberOrderChoice) {
+                        Button(languageManager.localized("Keep Existing Numbers")) {
                             DiveLogDatabase.assignMissingDiveNumbers(context: DiveLogDatabase.shared.context, autoAssign: true)
                         }
+                        Button(languageManager.localized("Renumber from #1 by Date")) {
+                            DiveLogDatabase.renumberAllDiveNumbersByDate(context: DiveLogDatabase.shared.context)
+                        }
+                    } message: {
+                        Text(verbatim: languageManager.localized("Some dive numbers are not in date order. Keep the existing numbers, or renumber all scuba dives from #1 by date and time?"))
                     }
                 }
 

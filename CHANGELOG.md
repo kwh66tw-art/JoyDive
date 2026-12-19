@@ -9,6 +9,15 @@ Format: `[vX.Y.Z] — YYYY-MM-DD`
 ## [Unreleased] — 下一版（未排程）
 
 - App Icon 改「JD」（移除上標，PM 2026-12-16 品牌裁示）並改用 Icon Composer `.icon` 分層；JD＋logbook 整組垂直置中（PM 12-19 選 B 版）；背景漸層兩站（icon.json 限制，本專案決定）；刪除舊 appiconset。決策 `docs/decisions/D-2026-12-19-App-Icon改JD與Icon-Composer分層.md`，產生腳本 `scripts/generate_app_icon.py`。
+- 12-16 外部稽核第二、三組（PM 2026-12-19 裁示）：
+  - R-09① 沒有前一筆時編號填 0／負數 ⇒ 提示「潛水編號從 #1 開始。」（原本顯示不存在的 #0）。
+  - R-09④ 打開「自動編號」時既有編號順序顛倒 ⇒ 提示框「沿用原來編號」／「依日期時間從 #1 重新編號」；順序正常不問。
+  - R-09⑤a 自由潛水的潛水時間改「分＋秒」輸入（水肺維持整數分鐘）。
+  - R-09⑤b 輸入範圍防呆（本專案決定，`JD2Core/Models/DiveInputLimits.swift`）：深度 0–200 m、時間 ≤3 h、配重 0–12 kg、能見度 0–80 m、氣瓶 0–350 bar、水溫 −2–40 °C、氣溫 −50–60 °C、結束壓力不得高於起始壓力；超出 ⇒ 欄位下方紅字＋擋存檔＋游標跳該欄。編輯時只檢查有改的欄位。潛水時間換算秒數防溢位。
+  - W-01 月曆星期列 ID 重複（英文 S/T）、日期格重複分組；W-05 地圖卡片來源格式改與詳細頁共用（18 種）；W-14 補 v1.3 → v1.5 遷移測試。
+  - R-10 v1.5 新字串＋兩句上升速率警告補齊 18 語（新譯一律 `needs_review`，PM 審稿後改 `translated`）。
+  - R-11 「Slight」水流與水面狀況拆成兩個 key（`Slight (water flow)`）；修正 Slight／Sunny／Wetsuit／Time 多語誤譯（`needs_review`）。
+  - `run_tests.sh logbook` 305/0/1。
 
 ### 新增
 - 系統評分邀請（PM 2026-12-12「內建評分邀請先做」，iOS＋macOS）：只用 SwiftUI `\.requestReview`（Guideline 5.6.1 禁止自訂評分畫面）。

@@ -155,7 +155,7 @@ extension DiveLog {
 
     /// 匯入時寫入的標記：這筆 Garmin FIT 的氣體由修正後的 DiveImportKit 解析（值＝Kit 版本）。
     static let garminGasVerifiedKey = "jd2GarminGasVerified"
-    /// `DiveLogDetailView.sourceFormatDisplayName` 中對應 "Garmin Descent" 的兩個字串
+    /// `DiveLog.sourceFormatDisplayName`（`DiveLog+SourceFormatDisplay.swift`） 中對應 "Garmin Descent" 的兩個字串
     static let garminFITSourceFormats: Set<String> = ["garmin", "garmin-fit"]
 
     /// 攤平成 Kit 的中性輸入。

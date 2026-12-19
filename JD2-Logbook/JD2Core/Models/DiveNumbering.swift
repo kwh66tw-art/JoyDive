@@ -84,6 +84,23 @@ enum DiveNumbering {
         return changed
     }
 
+    /// 全部水肺紀錄依日期時間從 #1 重新連續編號（外部稽核 R-09④，PM 2026-12-19：打開「自動編號」時
+    /// 既有編號順序顛倒 ⇒ 問使用者「沿用原來編號」或「依日期時間重新編號（從 #1）」，這是後者）。
+    /// 非水肺的編號一併清掉（同 `assignMissing`）。回傳有改動的筆數。
+    @discardableResult
+    static func renumberAllByDate(in dives: [DiveLog]) -> Int {
+        var changed = 0
+        for dive in dives where !isEligible(dive) && dive.diveNumber != nil {
+            dive.diveNumber = nil
+            changed += 1
+        }
+        for (index, dive) in chronological(dives.filter(isEligible)).enumerated() where dive.diveNumber != index + 1 {
+            dive.diveNumber = index + 1
+            changed += 1
+        }
+        return changed
+    }
+
     /// 既有編號的快照（`persistentModelID` → 編號），配合 `firstShiftedNumber` 找出這次從哪一號開始往後推。
     static func numberSnapshot(of dives: [DiveLog]) -> [PersistentIdentifier: Int] {
         var snapshot: [PersistentIdentifier: Int] = [:]

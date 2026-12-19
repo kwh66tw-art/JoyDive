@@ -125,6 +125,16 @@ final class DiveLogDatabase {
         return changed
     }
 
+    /// R-09④（PM 2026-12-19）：全部水肺紀錄依日期時間從 #1 重新編號並存檔。回傳有改動的筆數。
+    @discardableResult
+    static func renumberAllDiveNumbersByDate(context: ModelContext) -> Int {
+        let changed = DiveNumbering.renumberAllByDate(in: DiveNumbering.allDives(in: context))
+        if changed > 0 {
+            do { try context.save() } catch { print("[DiveNumbering] 重新編號存檔失敗：\(error)") }
+        }
+        return changed
+    }
+
     // MARK: - CRUD 操作
 
     /// 新增潛水日誌

@@ -91,6 +91,38 @@ final class SchemaMigrationHistoryTests: XCTestCase {
         XCTAssertEqual(dive.diveModeValue, .scuba)
     }
 
+    /// v1.3 (Build 4) store → 目前版本（外部稽核 W-14，2026-12-19：原本只缺這一條路徑）。
+    /// v1.3 的 `environmentType` 非 optional、預設 "seawater"；v1.4 改 optional——既有值不得被改寫成 nil。
+    func testV1_3StoreMigratesToCurrent() throws {
+        let url = tempDir.appendingPathComponent("v1_3.store")
+        do {
+            let schema = Schema(versionedSchema: DiveLogSchemaV1_3.self)
+            let container = try ModelContainer(for: schema, configurations: [ModelConfiguration(schema: schema, url: url)])
+            let context = ModelContext(container)
+            let scuba = DiveLogSchemaV1_3.DiveLog(dateTime: Date(timeIntervalSince1970: 3_000), location: "v1.3 scuba",
+                                                  maxDepth: 22, diveTimeSeconds: 2700, waterTemperature: nil)
+            scuba.environmentType = "freshwater"
+            scuba.avgDepth = 12
+            scuba.notes = "keep me"
+            let free = DiveLogSchemaV1_3.DiveLog(dateTime: Date(timeIntervalSince1970: 4_000), location: "v1.3 free",
+                                                 maxDepth: 8, diveTimeSeconds: 60, waterTemperature: 27)
+            free.diveMode = "free"
+            context.insert(scuba)
+            context.insert(free)
+            try context.save()
+        }
+        let dives = try openWithAppPath(url)
+        XCTAssertEqual(dives.map(\.location), ["v1.3 scuba", "v1.3 free"])
+        XCTAssertEqual(dives[0].environmentType, "freshwater", "既有值不得改寫")
+        XCTAssertEqual(dives[1].environmentType, "seawater", "v1.3 預設值照原樣帶過來")
+        XCTAssertNil(dives[0].waterTemperature)
+        XCTAssertEqual(dives[1].waterTemperature, 27)
+        XCTAssertEqual(dives[0].avgDepth, 12)
+        XCTAssertEqual(dives[0].notes, "keep me")
+        XCTAssertEqual(dives.map(\.diveModeValue), [.scuba, .free])
+        XCTAssertTrue(dives.allSatisfy { $0.diveNumber == nil }, "遷移本身不補號")
+    }
+
     /// v1.4 (Build 5) store → v1.5：既有值保留、`diveNumber` 遷移後為 nil；App 開檔後的補號依時間編 1…N、只編水肺。
     func testV1_4StoreMigratesAndGetsChronologicalDiveNumbers() throws {
         let url = tempDir.appendingPathComponent("v1_4.store")

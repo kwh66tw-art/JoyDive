@@ -61,19 +61,8 @@ struct DiveSiteSheetView: View {
         return String(format: "%.5f°, %.5f°", locale: languageManager.locale, lat, lon)
     }
 
-    private var sourceFormatText: String {
-        switch dive.sourceFormat.lowercased() {
-        case "uddf":                        return "UDDF"
-        case "subsurface", "subsurfacexml": return "Subsurface XML"
-        case "csv", "subsurfacecsv":        return "Subsurface CSV"
-        case "suunto", "suunto-json":       return "Suunto JSON"
-        case "garmin", "garmin-fit":        return "Garmin Descent"
-        case "seabear", "seabear-csv":      return "Seabear CSV"
-        case "manual":                      return languageManager.localized("Manual Entry")
-        default:
-            return dive.sourceFormat.isEmpty ? "—" : dive.sourceFormat
-        }
-    }
+    /// W-05（2026-12-19）：與詳細頁共用同一份對照表（原本這裡只認 7 種）。
+    private var sourceFormatText: String { dive.sourceFormatDisplayText(languageManager) }
 
     // MARK: - Body
 

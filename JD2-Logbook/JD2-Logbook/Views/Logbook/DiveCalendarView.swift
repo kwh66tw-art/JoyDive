@@ -164,6 +164,8 @@ struct DiveCalendarView: View {
             Divider()
 
             // 日期格子
+            // W-01②（2026-12-19）：分組只算一次，不在每個日期格各算一次。
+            let dayKeysWithDives = Set(divesByDay.keys)
             LazyVGrid(columns: columns, spacing: 0) {
                 // 月份起點前的空格
                 ForEach(0..<leadingEmptyCells, id: \.self) { _ in
@@ -175,7 +177,7 @@ struct DiveCalendarView: View {
                         date: date,
                         isSelected: isSameDay(date, selectedDate),
                         isToday: isSameDay(date, Date()),
-                        hasDives: divesByDay[dayKey(for: date)] != nil
+                        hasDives: dayKeysWithDives.contains(dayKey(for: date))
                     )
                     .onTapGesture { tapDay(date) }
                     // WCAG: onTapGesture 不會自動暴露 a11y 動作，明確補上
@@ -233,6 +235,7 @@ struct DiveCalendarView: View {
     private var yearMonthGridPicker: some View {
         let currentYear  = calendar.component(.year,  from: displayedMonth)
         let currentMonth = calendar.component(.month, from: displayedMonth)
+        let monthNames = monthShortSymbols   // W-01③（2026-12-19）：取一次，不在 12 格各建一次 formatter
         return VStack(spacing: 14) {
             // ── 年份 stepper（‹ 2026 ›）────────────────────
             HStack {
@@ -264,7 +267,7 @@ struct DiveCalendarView: View {
             LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: 3), spacing: 8) {
                 ForEach(1...12, id: \.self) { month in
                     Button { jumpToMonth(month) } label: {
-                        Text(monthShortSymbols[month - 1])
+                        Text(monthNames[month - 1])
                             .font(.callout.weight(month == currentMonth ? .semibold : .regular))
                             .frame(maxWidth: .infinity, minHeight: 34)
                             .background(
@@ -346,7 +349,8 @@ struct DiveCalendarView: View {
 
     private var weekdayHeader: some View {
         HStack(spacing: 0) {
-            ForEach(localizedWeekdaySymbols, id: \.self) { symbol in
+            // W-01①（2026-12-19）：以位置當 ID。英文等語系縮寫重複（S/M/T/W/T/F/S），用字串當 ID 會重複。
+            ForEach(Array(localizedWeekdaySymbols.enumerated()), id: \.offset) { _, symbol in
                 Text(symbol)
                     .font(.caption2.weight(.semibold))
                     .foregroundStyle(.secondary)

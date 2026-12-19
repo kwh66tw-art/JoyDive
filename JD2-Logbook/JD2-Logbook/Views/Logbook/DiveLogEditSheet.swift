@@ -43,6 +43,8 @@ struct DiveLogEditSheet: View {
     /// 欄位輸入（整數分鐘，精度足夠手動輸入）。nil＝空白。
     /// PM 2026-12-14：新增時空白顯示灰字 45、沒填就存 45；編輯時清空 ⇒ 不能存檔、游標跳回此欄。
     @State private var durationInput: Int?
+    /// 自由潛水的「秒」欄位（R-09⑤a，PM 2026-12-19：自由潛水改「分＋秒」，水肺維持整數分鐘）。nil＝空白＝0。
+    @State private var durationSecondsInput: Int?
     /// 新增空白時採用的潛水時間（分鐘）。本專案決定：沿用 v1.0 起的預填值 45，只是改成灰字提示。
     private static let defaultNewDurationMinutes = 45
     private var modeIsNew: Bool {
@@ -59,9 +61,13 @@ struct DiveLogEditSheet: View {
     private let originalDiveTimeSeconds: Int?
 
     /// 實際要存／顯示的潛水時間（秒）。
+    /// 溢位（macOS 鍵盤可輸入超長數字）⇒ 0：`isSaveEnabled`／範圍檢查會擋下，出水時間不會算出天文數字。
     private var effectiveDiveTimeSeconds: Int {
+        if usesSecondsField {
+            return DiveInputLimits.totalSeconds(minutes: durationInput ?? 0, seconds: durationSecondsInput ?? 0) ?? 0
+        }
         if let original = originalDiveTimeSeconds, durationMinutes == max(1, original / 60) { return original }
-        return durationMinutes * 60
+        return DiveInputLimits.totalSeconds(minutes: durationMinutes, seconds: 0) ?? 0
     }
     /// nil = 未記錄。C2（2026-09-07）：原預填 28.0（一個「合理的熱帶水溫」，使用者
     /// 不會覺得需要改它，於是預設值悄悄變成記錄值）。比照 `airTemperature`／
@@ -150,6 +156,11 @@ struct DiveLogEditSheet: View {
     // MARK: Keyboard Focus (Tab / Shift+Tab 導覽)
     private enum Field: Hashable {
         case location, entryTime, durationMinutes, maxDepth, waterTemp, notes
+        // R-09⑤（2026-12-19）：範圍不合理時游標跳回該欄。
+        case durationSeconds, airTemp, visibility, weight, startPressure, endPressure
+        /// 存檔時找第一個有問題欄位的順序（＝表單由上到下）。
+        static let problemOrder: [Field] = [.durationMinutes, .durationSeconds, .maxDepth, .waterTemp,
+                                            .airTemp, .visibility, .weight, .startPressure, .endPressure]
     }
     @FocusState private var focusedField: Field?
 
@@ -214,7 +225,13 @@ struct DiveLogEditSheet: View {
         case .edit(let dive):
             _location           = State(initialValue: dive.location)
             _maxDepthMeters     = State(initialValue: dive.maxDepth > 0 ? dive.maxDepth : nil)
-            _durationInput      = State(initialValue: max(1, dive.diveTimeSeconds / 60))
+            // 自由潛水：分＋秒照原值拆開（45 s ⇒ 0 分 45 秒）；水肺維持整數分鐘、不足 1 分顯示 1。
+            if dive.diveModeValue == .free {
+                _durationInput        = State(initialValue: dive.diveTimeSeconds / 60)
+                _durationSecondsInput = State(initialValue: dive.diveTimeSeconds % 60)
+            } else {
+                _durationInput        = State(initialValue: max(1, dive.diveTimeSeconds / 60))
+            }
             originalDiveTimeSeconds = dive.diveTimeSeconds
             _diveNumber         = State(initialValue: dive.diveNumber)
             originalDiveNumber  = dive.diveNumber
@@ -342,7 +359,89 @@ struct DiveLogEditSheet: View {
     }
 
     private var isSaveEnabled: Bool {
-        maxDepth > 0 && durationMinutes > 0
+        maxDepth > 0 && (usesSecondsField ? effectiveDiveTimeSeconds > 0 : durationMinutes > 0)
+    }
+    /// 自由潛水才顯示「秒」欄位（R-09⑤a）。
+    private var usesSecondsField: Bool { diveMode == .free }
+
+    // MARK: 輸入範圍檢查（R-09⑤b，PM 2026-12-19；範圍見 `DiveInputLimits`，本專案決定）
+
+    /// 欄位下方的紅字（範圍不合理才顯示）。
+    @ViewBuilder
+    private func inputProblemRow(_ field: Field) -> some View {
+        if let message = inputProblem(for: field) {
+            Text(verbatim: message)
+                .font(.caption)
+                .foregroundStyle(.red)
+        }
+    }
+
+    /// 編輯時「這次沒改」的欄位不檢查（匯入的舊值超出範圍不擋存檔）；新增一律檢查。
+    private func isChanged<T: Equatable>(_ value: T, _ original: (DiveLog) -> T) -> Bool {
+        guard case .edit(let dive) = mode else { return true }
+        return value != original(dive)
+    }
+
+    private func rangeMessage(_ low: String, _ high: String) -> String {
+        String(format: languageManager.localized("Enter a value from %1$@ to %2$@."), locale: languageManager.locale, low, high)
+    }
+
+    /// 公制範圍換成畫面單位的整數字串（下限無條件進位、上限無條件捨去，畫面數字一定落在範圍內）。單位緊接數字（UNIT_FORMAT）。
+    private func rangeMessage(_ range: ClosedRange<Double>, _ convert: (Double) -> Double, _ symbol: String) -> String {
+        rangeMessage("\(Int(convert(range.lowerBound).rounded(.up)))\(symbol)",
+                     "\(Int(convert(range.upperBound).rounded(.down)))\(symbol)")
+    }
+
+    private func doubleProblem(_ value: Double?, _ range: ClosedRange<Double>, original: (DiveLog) -> Double?,
+                               convert: (Double) -> Double, symbol: String) -> String? {
+        guard let value, !range.contains(value), isChanged(value, original) else { return nil }
+        return rangeMessage(range, convert, symbol)
+    }
+
+    private func inputProblem(for field: Field) -> String? {
+        switch field {
+        case .maxDepth:
+            guard let depth = maxDepthMeters, depth != 0 else { return nil }   // 0／空白＝必填提示
+            return doubleProblem(depth, DiveInputLimits.maxDepthMeters, original: { $0.maxDepth },
+                                 convert: { unitSystem.convertDepth(metersValue: $0) }, symbol: unitSystem.depthSymbol)
+        case .durationMinutes:
+            if !usesSecondsField, durationInput == nil { return nil }           // 空白＝必填（編輯）／預設 45（新增）
+            let seconds = effectiveDiveTimeSeconds
+            guard !DiveInputLimits.diveTimeSeconds.contains(seconds),
+                  isChanged(seconds, { $0.diveTimeSeconds }) else { return nil }
+            let high = "\(DiveInputLimits.diveTimeSeconds.upperBound / 60)min"
+            return rangeMessage(usesSecondsField ? "\(DiveInputLimits.diveTimeSeconds.lowerBound)s" : "1min", high)
+        case .durationSeconds:
+            guard usesSecondsField, let seconds = durationSecondsInput,
+                  !DiveInputLimits.secondsField.contains(seconds) else { return nil }
+            return rangeMessage("\(DiveInputLimits.secondsField.lowerBound)s", "\(DiveInputLimits.secondsField.upperBound)s")
+        case .waterTemp:
+            return doubleProblem(waterTemperature, DiveInputLimits.waterTemperatureCelsius, original: { $0.waterTemperature },
+                                 convert: { unitSystem.convertTemperature(celsiusValue: $0) }, symbol: unitSystem.temperatureSymbol)
+        case .airTemp:
+            return doubleProblem(airTemperature, DiveInputLimits.airTemperatureCelsius, original: { $0.airTemperature },
+                                 convert: { unitSystem.convertTemperature(celsiusValue: $0) }, symbol: unitSystem.temperatureSymbol)
+        case .visibility:
+            return doubleProblem(visibility, DiveInputLimits.visibilityMeters, original: { $0.visibility },
+                                 convert: { unitSystem.convertDepth(metersValue: $0) }, symbol: unitSystem.depthSymbol)
+        case .weight:
+            return doubleProblem(weightTotal, DiveInputLimits.weightKg, original: { $0.weightTotal },
+                                 convert: { unitSystem.convertWeight(kgValue: $0) }, symbol: unitSystem.weightSymbol)
+        case .startPressure:
+            return doubleProblem(cylinderStartPressure, DiveInputLimits.cylinderPressureBar, original: { $0.cylinderStartPressure },
+                                 convert: { unitSystem.convertPressure(barValue: $0) }, symbol: unitSystem.pressureSymbol)
+        case .endPressure:
+            if let range = doubleProblem(cylinderEndPressure, DiveInputLimits.cylinderPressureBar, original: { $0.cylinderEndPressure },
+                                         convert: { unitSystem.convertPressure(barValue: $0) }, symbol: unitSystem.pressureSymbol) {
+                return range
+            }
+            guard DiveInputLimits.endPressureExceedsStart(start: cylinderStartPressure, end: cylinderEndPressure),
+                  isChanged(cylinderStartPressure, { $0.cylinderStartPressure }) || isChanged(cylinderEndPressure, { $0.cylinderEndPressure })
+            else { return nil }
+            return languageManager.localized("End pressure cannot be higher than start pressure.")
+        case .location, .entryTime, .notes:
+            return nil
+        }
     }
 
     private var titleText: String {
@@ -429,11 +528,28 @@ struct DiveLogEditSheet: View {
                             .focused($focusedField, equals: .durationMinutes)
                         Text(verbatim: languageManager.localized("min"))
                             .foregroundStyle(.secondary)
+                        if usesSecondsField {
+                            TextField(String(""), value: $durationSecondsInput, format: .number, prompt: Text(verbatim: "0"))
+                                .labelsHidden()
+                                #if os(iOS)
+                                .keyboardType(.numberPad)
+                                #endif
+                                .multilineTextAlignment(.trailing)
+                                .frame(width: 44)
+                                .focused($focusedField, equals: .durationSeconds)
+                            Text(verbatim: languageManager.localized("sec"))
+                                .foregroundStyle(.secondary)
+                        }
                     }
                     .accessibilityElement(children: .combine)
                     .accessibilityLabel(
-                        String(format: languageManager.localized("Duration: %d minutes"), locale: languageManager.locale, durationMinutes)
+                        usesSecondsField
+                            ? String(format: languageManager.localized("Duration: %1$d minutes %2$d seconds"), locale: languageManager.locale,
+                                     durationInput ?? 0, durationSecondsInput ?? 0)
+                            : String(format: languageManager.localized("Duration: %d minutes"), locale: languageManager.locale, durationMinutes)
                     )
+                    inputProblemRow(.durationMinutes)
+                    inputProblemRow(.durationSeconds)
 
                     // 入水時間（可編輯，日期 + 時間）
                     // DatePicker 內部的 VoiceOver 朗讀值不吃 \.environment(\.locale)
@@ -493,6 +609,7 @@ struct DiveLogEditSheet: View {
                             ? "\(languageManager.localized("Max Depth")) (\(languageManager.localized("Required")))"
                             : String(format: languageManager.localized("Max Depth: %@"), locale: languageManager.locale, unitSystem.formatDepth(maxDepth))
                     )
+                    inputProblemRow(.maxDepth)
 
                     // 水溫（nil = 未記錄，C2）
                     HStack {
@@ -519,6 +636,7 @@ struct DiveLogEditSheet: View {
                             String(format: languageManager.localized("Water Temperature: %@"), locale: languageManager.locale, unitSystem.formatTemperature($0))
                         } ?? languageManager.localized("Water Temperature: Not recorded")
                     )
+                    inputProblemRow(.waterTemp)
                 } header: {
                     Text(verbatim: languageManager.localized("Dive Data & Time"))
                 } footer: {
@@ -628,6 +746,7 @@ struct DiveLogEditSheet: View {
                             #endif
                             .multilineTextAlignment(.trailing)
                             .frame(width: 70)
+                            .focused($focusedField, equals: .airTemp)
                             .foregroundStyle(airTemperature == nil ? .secondary : .primary)
                         Text(unitSystem.temperatureSymbol)
                             .foregroundStyle(.secondary)
@@ -638,6 +757,7 @@ struct DiveLogEditSheet: View {
                             String(format: languageManager.localized("Air Temperature: %@"), locale: languageManager.locale, unitSystem.formatTemperature($0))
                         } ?? languageManager.localized("Air Temperature: Not recorded")
                     )
+                    inputProblemRow(.airTemp)
 
                     // 水面狀況（nil = 未記錄）
                     Picker(languageManager.localized("Surface Condition"), selection: $surfaceCondition) {
@@ -652,7 +772,8 @@ struct DiveLogEditSheet: View {
                     Picker(languageManager.localized("Water Flow"), selection: $waterflow) {
                         Text(languageManager.localized("Not Recorded")).tag(String?.none)
                         Text(verbatim: languageManager.localized("None")).tag(String?.some("none"))
-                        Text(verbatim: languageManager.localized("Slight")).tag(String?.some("slight"))
+                        // R-11（2026-12-19）：水流的「輕微」另用一個 key——與水面狀況共用 "Slight" 時，多語只能譯成「浪」或「流」其中之一。
+                        Text(verbatim: languageManager.localized("Slight (water flow)")).tag(String?.some("slight"))
                         Text(verbatim: languageManager.localized("Moderate")).tag(String?.some("moderate"))
                         Text(verbatim: languageManager.localized("Strong")).tag(String?.some("strong"))
                     }
@@ -672,6 +793,7 @@ struct DiveLogEditSheet: View {
                             #endif
                             .multilineTextAlignment(.trailing)
                             .frame(width: 70)
+                            .focused($focusedField, equals: .visibility)
                             .foregroundStyle(visibility == nil ? .secondary : .primary)
                         Text(unitSystem.depthSymbol)
                             .foregroundStyle(.secondary)
@@ -682,6 +804,7 @@ struct DiveLogEditSheet: View {
                             String(format: languageManager.localized("Visibility: %@"), locale: languageManager.locale, unitSystem.formatDepth($0))
                         } ?? languageManager.localized("Visibility: Not recorded")
                     )
+                    inputProblemRow(.visibility)
                 }
 
                 // ═════════════════════════════════════════════════════════
@@ -724,6 +847,7 @@ struct DiveLogEditSheet: View {
                             #endif
                             .multilineTextAlignment(.trailing)
                             .frame(width: 70)
+                            .focused($focusedField, equals: .weight)
                             .foregroundStyle(weightTotal == nil ? .secondary : .primary)
                         Text(unitSystem.weightSymbol)
                             .foregroundStyle(.secondary)
@@ -738,6 +862,7 @@ struct DiveLogEditSheet: View {
                                          unitSystem.convertWeight(kgValue: $0))
                         } ?? languageManager.localized("Weight: Not recorded")
                     )
+                    inputProblemRow(.weight)
 
                     // 氣瓶材質
                     Picker(languageManager.localized("Cylinder Material"), selection: $cylinderMaterial) {
@@ -768,6 +893,7 @@ struct DiveLogEditSheet: View {
                             #endif
                             .multilineTextAlignment(.trailing)
                             .frame(width: 70)
+                            .focused($focusedField, equals: .startPressure)
                             .foregroundStyle(cylinderStartPressure == nil ? .secondary : .primary)
                         Text(unitSystem.pressureSymbol)
                             .foregroundStyle(.secondary)
@@ -782,6 +908,7 @@ struct DiveLogEditSheet: View {
                                          unitSystem.convertPressure(barValue: $0))
                         } ?? languageManager.localized("Start Pressure: Not recorded")
                     )
+                    inputProblemRow(.startPressure)
 
                     // 氣瓶結束壓力（nil = 未填入，見 init 註解）
                     HStack {
@@ -797,6 +924,7 @@ struct DiveLogEditSheet: View {
                             #endif
                             .multilineTextAlignment(.trailing)
                             .frame(width: 70)
+                            .focused($focusedField, equals: .endPressure)
                             .foregroundStyle(cylinderEndPressure == nil ? .secondary : .primary)
                         Text(unitSystem.pressureSymbol)
                             .foregroundStyle(.secondary)
@@ -805,6 +933,7 @@ struct DiveLogEditSheet: View {
                     .accessibilityLabel(
                         languageManager.localized("End Pressure")
                     )
+                    inputProblemRow(.endPressure)
                 }
 
                 // ═════════════════════════════════════════════════════════
@@ -926,6 +1055,12 @@ struct DiveLogEditSheet: View {
     }
 
     private func showInvalidNumber(previous: Int) {
+        // R-09①（PM 2026-12-19）：沒有前一筆（previous＝0）時不顯示不存在的「#0」。
+        guard previous >= 1 else {
+            invalidNumberMessage = languageManager.localized("Dive numbers start at #1.")
+            showsNumberInvalid = true
+            return
+        }
         invalidNumberMessage = String(format: languageManager.localized("The dive number must be greater than the previous dive (#%lld)."),
                                       locale: languageManager.locale, previous)
         showsNumberInvalid = true
@@ -939,6 +1074,11 @@ struct DiveLogEditSheet: View {
         // 改在這裡檢查，就不依賴按鈕停用狀態切換的時間。紀錄：`docs/debug/2026-12-12-new-dive-save-two-taps.md`。
         guard isSaveEnabled else {
             focusedField = maxDepth > 0 ? .durationMinutes : .maxDepth
+            return
+        }
+        // R-09⑤b（PM 2026-12-19）：範圍不合理 ⇒ 欄位下方已顯示紅字；游標跳到第一個有問題的欄位、不存檔。
+        if let field = Field.problemOrder.first(where: { inputProblem(for: $0) != nil }) {
+            focusedField = field
             return
         }
         // 新增：手動填的編號必須大於前一筆、不大於後一筆；撞號的往後推到空號為止（PM 2026-12-12／13／14）。

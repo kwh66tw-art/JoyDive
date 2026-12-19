@@ -11,6 +11,18 @@
       "comment" : "v1.5 dive number (PM 2026-12-14, docs/decisions/D-2026-12-12-潛水編號規格.md 補充七). Alert when a new dive's number equals the next dive's number but a free number exists before it. %1$lld = first free number, %2$lld = next dive's number.",
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "#%1$lld ist noch nicht vergeben. Bitte #%1$lld eingeben. Um #%2$lld zu verwenden, Datum und Uhrzeit prüfen."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Το #%1$lld δεν χρησιμοποιείται ακόμη. Εισαγάγετε #%1$lld. Για να χρησιμοποιήσετε το #%2$lld, ελέγξτε την ημερομηνία και την ώρα."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -23,10 +35,82 @@
             "value" : "#%1$lld is not used yet. Please enter #%1$lld. To use #%2$lld, check that the date and time are correct."
           }
         },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "El n.º #%1$lld aún no se ha usado. Introduce #%1$lld. Para usar #%2$lld, comprueba la fecha y la hora."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Le n° #%1$lld n’est pas encore utilisé. Saisissez #%1$lld. Pour utiliser #%2$lld, vérifiez la date et l’heure."
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "#%1$lld još nije korišten. Unesite #%1$lld. Za #%2$lld provjerite datum i vrijeme."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "#%1$lld belum digunakan. Masukkan #%1$lld. Untuk memakai #%2$lld, periksa tanggal dan waktunya."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Il n. #%1$lld non è ancora usato. Inserisci #%1$lld. Per usare #%2$lld, controlla data e ora."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "#%1$lld はまだ使われていません。#%1$lld を入力してください。#%2$lld を使う場合は、日付と時刻が正しいか確認してください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "#%1$lld은(는) 아직 사용되지 않았습니다. #%1$lld을(를) 입력하세요. #%2$lld을(를) 사용하려면 날짜와 시간이 맞는지 확인하세요."
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "#%1$lld belum digunakan. Sila masukkan #%1$lld. Untuk menggunakan #%2$lld, semak tarikh dan masa."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "#%1$lld is nog niet gebruikt. Voer #%1$lld in. Controleer de datum en tijd om #%2$lld te gebruiken."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "O n.º #%1$lld ainda não foi usado. Introduza #%1$lld. Para usar #%2$lld, verifique a data e a hora."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "ยังไม่มีการใช้ #%1$lld กรุณาใส่ #%1$lld หากต้องการใช้ #%2$lld ให้ตรวจสอบวันที่และเวลา"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "#%1$lld chưa được dùng. Hãy nhập #%1$lld. Để dùng #%2$lld, hãy kiểm tra ngày và giờ."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "#%1$lld 尚未使用，请改填 #%1$lld；若要填 #%2$lld，请先确认日期与时间是否正确。"
           }
         },
         "zh-Hant" : {
@@ -1068,6 +1152,18 @@
       "comment" : "v1.5 dive number (PM 2026-12-14 edge-case review, docs/decisions/D-2026-12-12-潛水編號規格.md 補充八). Alert when editing a scuba dive and clearing its dive number.",
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ein Gerätetauchgang braucht eine Tauchgangsnummer."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Μια αυτόνομη κατάδυση πρέπει να έχει αριθμό."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1080,10 +1176,82 @@
             "value" : "A scuba dive must have a dive number."
           }
         },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Una inmersión con botella debe tener un número."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Une plongée bouteille doit avoir un numéro."
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Uron s bocom mora imati broj."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Penyelaman scuba harus memiliki nomor."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Un’immersione ARA deve avere un numero."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "スクーバのダイブにはダイブ番号が必要です。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "스쿠버 다이빙에는 다이빙 번호가 있어야 합니다."
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Selaman skuba mesti mempunyai nombor."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Een duik met fles moet een duiknummer hebben."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Um mergulho com garrafa tem de ter um número."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "การดำน้ำสกูบาต้องมีหมายเลข"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Lần lặn bình khí phải có số thứ tự."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "水肺潜水必须有编号。"
           }
         },
         "zh-Hant" : {
@@ -1098,6 +1266,18 @@
       "comment" : "v1.5 dive number (PM 2026-12-12, docs/decisions/D-2026-12-12-潛水編號規格.md). Settings toggle: automatically number scuba dives.",
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Automatische Nummerierung"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Αυτόματη αρίθμηση"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1110,10 +1290,82 @@
             "value" : "Auto Numbering"
           }
         },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Numeración automática"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Numérotation automatique"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Automatsko numeriranje"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Penomoran Otomatis"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Numerazione automatica"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "自動番号付け"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "자동 번호 매기기"
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Penomboran Automatik"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Automatisch nummeren"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Numeração automática"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "ใส่หมายเลขอัตโนมัติ"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Đánh số tự động"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "自动编号"
           }
         },
         "zh-Hant" : {
@@ -1128,6 +1380,18 @@
       "comment" : "v1.5 dive number (PM 2026-12-12, docs/decisions/D-2026-12-12-潛水編號規格.md). Button in the dialog shown when the user edits a dive's number: change only this dive.",
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Nur diesen Tauchgang ändern"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Αλλαγή μόνο αυτής της κατάδυσης"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1140,10 +1404,82 @@
             "value" : "Change Only This Dive"
           }
         },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Cambiar solo esta inmersión"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Modifier cette plongée seulement"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Promijeni samo ovaj uron"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ubah Penyelaman Ini Saja"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Modifica solo questa immersione"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "このダイブだけ変更"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "이 다이빙만 변경"
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ubah Selaman Ini Sahaja"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Alleen deze duik wijzigen"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Alterar só este mergulho"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "เปลี่ยนเฉพาะการดำครั้งนี้"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Chỉ đổi lần lặn này"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "只更改这一笔"
           }
         },
         "zh-Hant" : {
@@ -1158,6 +1494,18 @@
       "comment" : "v1.5 dive number (PM 2026-12-12, docs/decisions/D-2026-12-12-潛水編號規格.md). Title of the dive-count milestone card (4, 10, 30, 50, 100, … dives).",
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Herzlichen Glückwunsch!"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Συγχαρητήρια!"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1170,10 +1518,82 @@
             "value" : "Congratulations!"
           }
         },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "¡Enhorabuena!"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Félicitations !"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Čestitamo!"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Selamat!"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Congratulazioni!"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "おめでとうございます！"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "축하합니다!"
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tahniah!"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Gefeliciteerd!"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Parabéns!"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "ยินดีด้วย!"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Chúc mừng!"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "恭喜！"
           }
         },
         "zh-Hant" : {
@@ -1188,6 +1608,18 @@
       "comment" : "v1.5 dive number (PM 2026-12-12; gap rule PM 2026-12-13, docs/decisions/D-2026-12-12-潛水編號規格.md). Dialog message. %@ = signed difference, e.g. +3 or -2.",
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Direkt folgende Tauchgänge ändern sich um %@. Nummern nach einer Lücke bleiben gleich."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Οι επόμενες συνεχόμενες καταδύσεις θα αλλάξουν κατά %@. Οι αριθμοί μετά από κενό μένουν ίδιοι."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1200,10 +1632,82 @@
             "value" : "Consecutive later dives will change by %@. Numbers after a gap stay the same."
           }
         },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Las inmersiones consecutivas posteriores cambiarán en %@. Los números tras un hueco no cambian."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Les plongées suivantes consécutives changeront de %@. Les numéros après un trou restent inchangés."
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Uzastopni kasniji uroni promijenit će se za %@. Brojevi nakon praznine ostaju isti."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Penyelaman berurutan berikutnya akan berubah %@. Nomor setelah celah tetap sama."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Le immersioni successive consecutive cambieranno di %@. I numeri dopo un vuoto restano uguali."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "以降の連番のダイブ番号が %@ 変わります。空き番号より後は変わりません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "이후 연속된 다이빙 번호가 %@만큼 바뀝니다. 빈 번호 뒤의 번호는 그대로입니다."
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Selaman berturutan seterusnya akan berubah %@. Nombor selepas jurang kekal sama."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Opeenvolgende latere duiken veranderen met %@. Nummers na een gat blijven gelijk."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Os mergulhos consecutivos seguintes mudam %@. Os números depois de um intervalo mantêm-se."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "หมายเลขของการดำที่ต่อเนื่องถัดไปจะเปลี่ยน %@ หมายเลขหลังช่องว่างไม่เปลี่ยน"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Các lần lặn liên tiếp sau sẽ thay đổi %@. Số sau chỗ trống giữ nguyên."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "后续连号的潜水编号将变动 %@，空号之后不变。"
           }
         },
         "zh-Hant" : {
@@ -1218,6 +1722,18 @@
       "comment" : "Alert when saving a dive to the database fails (audit R-06, 2026-12-16).",
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Dieser Tauchgang konnte nicht gesichert werden. Bitte erneut versuchen."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Δεν ήταν δυνατή η αποθήκευση της κατάδυσης. Δοκιμάστε ξανά."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1230,10 +1746,82 @@
             "value" : "Couldn't save this dive. Please try again."
           }
         },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "No se ha podido guardar esta inmersión. Inténtalo de nuevo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Impossible d’enregistrer cette plongée. Réessayez."
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Nije moguće spremiti ovaj uron. Pokušajte ponovno."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tidak dapat menyimpan penyelaman ini. Coba lagi."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Impossibile salvare questa immersione. Riprova."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "ダイブを保存できませんでした。もう一度お試しください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "이 다이빙을 저장할 수 없습니다. 다시 시도하세요."
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tidak dapat menyimpan selaman ini. Sila cuba lagi."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Kan deze duik niet bewaren. Probeer het opnieuw."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Não foi possível guardar este mergulho. Tente novamente."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "บันทึกการดำครั้งนี้ไม่ได้ โปรดลองอีกครั้ง"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Không thể lưu lần lặn này. Hãy thử lại."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "无法保存这笔潜水，请再试一次。"
           }
         },
         "zh-Hant" : {
@@ -1244,10 +1832,250 @@
         }
       }
     },
+    "Dive Numbers Out of Order" : {
+      "comment" : "v1.5 (PM 2026-12-19, audit R-09). R-09④: alert title when Auto Numbering is turned on and existing dive numbers are not in date order.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tauchgangsnummern nicht in Datumsfolge"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Αριθμοί εκτός χρονολογικής σειράς"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dive Numbers Out of Order"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dive Numbers Out of Order"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Números fuera de orden por fecha"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Numéros hors de l’ordre chronologique"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Brojevi nisu po redu datuma"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Nomor Tidak Sesuai Urutan Tanggal"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Numeri non in ordine di data"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ダイブ番号が日付順になっていません"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "다이빙 번호가 날짜 순서와 맞지 않음"
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Nombor Tidak Ikut Susunan Tarikh"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Duiknummers niet op datumvolgorde"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Números fora da ordem por data"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "หมายเลขไม่เรียงตามวันที่"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Số thứ tự không theo ngày"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "潜水编号与日期顺序不符"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "潛水編號與日期順序不符"
+          }
+        }
+      }
+    },
+    "Dive numbers start at #1." : {
+      "comment" : "v1.5 dive number (PM 2026-12-19, audit R-09①). Alert when the first scuba dive (no earlier numbered dive) is given 0 or a negative number. Replaces “greater than the previous dive (#0)”, since #0 does not exist.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tauchgangsnummern beginnen bei #1."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Οι αριθμοί καταδύσεων ξεκινούν από #1."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dive numbers start at #1."
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dive numbers start at #1."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Los números de inmersión empiezan en #1."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Les numéros de plongée commencent à #1."
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Brojevi urona počinju od #1."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Nomor penyelaman dimulai dari #1."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "I numeri delle immersioni iniziano da #1."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ダイブ番号は #1 から始まります。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "다이빙 번호는 #1부터 시작합니다."
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Nombor selaman bermula dari #1."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Duiknummers beginnen bij #1."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Os números de mergulho começam em #1."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "หมายเลขการดำน้ำเริ่มที่ #1"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Số thứ tự lặn bắt đầu từ #1."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "潜水编号从 #1 开始。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "潛水編號從 #1 開始。"
+          }
+        }
+      }
+    },
     "Dives were numbered by date. The former #%lld and later dives were renumbered in order." : {
       "comment" : "v1.5 dive number (PM 2026-12-14, docs/decisions/D-2026-12-12-潛水編號規格.md 補充五). Alert on the import result page when imported dives were numbered by date and no free number existed. %lld = smallest original number of the dives that moved.",
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Die Tauchgänge wurden nach Datum nummeriert. Die bisherige #%lld und spätere wurden der Reihe nach neu nummeriert."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Οι καταδύσεις αριθμήθηκαν κατά ημερομηνία. Η πρώην #%lld και οι επόμενες αριθμήθηκαν ξανά με τη σειρά."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1260,10 +2088,82 @@
             "value" : "Dives were numbered by date. The former #%lld and later dives were renumbered in order."
           }
         },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Las inmersiones se han numerado por fecha. La antigua #%lld y las posteriores se han renumerado en orden."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Les plongées ont été numérotées par date. L’ancien #%lld et les suivantes ont été renumérotées dans l’ordre."
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Uroni su numerirani po datumu. Bivši #%lld i kasniji uroni prenumerirani su redom."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Penyelaman diberi nomor menurut tanggal. #%lld sebelumnya dan penyelaman berikutnya dinomori ulang berurutan."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Le immersioni sono state numerate per data. L’ex #%lld e le successive sono state rinumerate in ordine."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "日付順に番号を付けました。元の #%lld 以降のダイブは順に番号を振り直しました。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "날짜순으로 번호를 매겼습니다. 기존 #%lld 및 이후 다이빙의 번호가 차례로 바뀌었습니다."
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Selaman dinomborkan mengikut tarikh. #%lld sebelum ini dan selaman seterusnya dinombor semula mengikut urutan."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Duiken zijn op datum genummerd. De vroegere #%lld en latere duiken zijn op volgorde hernummerd."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Os mergulhos foram numerados por data. O antigo #%lld e os seguintes foram renumerados por ordem."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "ใส่หมายเลขตามวันที่แล้ว #%lld เดิมและการดำถัดไปถูกเรียงหมายเลขใหม่ตามลำดับ"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Đã đánh số theo ngày. #%lld cũ và các lần lặn sau đã được đánh số lại theo thứ tự."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "已按日期编号，原 #%lld 及之后的潜水已依序重新编号。"
           }
         },
         "zh-Hant" : {
@@ -1274,10 +2174,592 @@
         }
       }
     },
+    "Duration: %1$d minutes %2$d seconds" : {
+      "comment" : "v1.5 (PM 2026-12-19, audit R-09). R-09⑤a: VoiceOver label of the free-dive duration row.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tauchzeit: %1$d Minuten %2$d Sekunden"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Διάρκεια: %1$d λεπτά %2$d δευτερόλεπτα"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Duration: %1$d minutes %2$d seconds"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Duration: %1$d minutes %2$d seconds"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tiempo de inmersión: %1$d minutos %2$d segundos"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Durée de plongée : %1$d minutes %2$d secondes"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Trajanje: %1$d minuta %2$d sekundi"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Durasi: %1$d menit %2$d detik"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tempo di immersione: %1$d minuti %2$d secondi"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "潜水時間：%1$d分%2$d秒"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "다이빙 시간: %1$d분 %2$d초"
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tempoh: %1$d minit %2$d saat"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Duur: %1$d minuten %2$d seconden"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tempo de mergulho: %1$d minutos %2$d segundos"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "ระยะเวลา: %1$d นาที %2$d วินาที"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Thời gian lặn: %1$d phút %2$d giây"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "潜水时间：%1$d分钟%2$d秒"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "潛水時間：%1$d分鐘%2$d秒"
+          }
+        }
+      }
+    },
+    "End pressure cannot be higher than start pressure." : {
+      "comment" : "v1.5 (PM 2026-12-19, audit R-09). R-09⑤b: red text under End Pressure.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Der Enddruck darf nicht höher als der Startdruck sein."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Η πίεση λήξης δεν μπορεί να είναι μεγαλύτερη από την πίεση έναρξης."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "End pressure cannot be higher than start pressure."
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "End pressure cannot be higher than start pressure."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "La presión final no puede ser mayor que la inicial."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "La pression finale ne peut pas dépasser la pression initiale."
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Završni tlak ne može biti viši od početnog."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tekanan akhir tidak boleh lebih tinggi dari tekanan awal."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "La pressione finale non può superare quella iniziale."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "終了圧力は開始圧力より高くできません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "종료 잔압은 시작 압력보다 높을 수 없습니다."
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tekanan akhir tidak boleh melebihi tekanan awal."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "De einddruk kan niet hoger zijn dan de startdruk."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "A pressão final não pode ser superior à inicial."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "ความดันสิ้นสุดต้องไม่สูงกว่าความดันเริ่มต้น"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Áp suất cuối không thể cao hơn áp suất đầu."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "终压不能高于初压。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "結束壓力不能高於起始壓力。"
+          }
+        }
+      }
+    },
+    "Enter a value from %1$@ to %2$@." : {
+      "comment" : "v1.5 (PM 2026-12-19, audit R-09). R-09⑤b: red text under an edit field when the value is out of range. %1$@ / %2$@ = lower / upper bound with unit attached, e.g. \"0kg\", \"12kg\".",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Bitte einen Wert von %1$@ bis %2$@ eingeben."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Εισαγάγετε τιμή από %1$@ έως %2$@."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enter a value from %1$@ to %2$@."
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enter a value from %1$@ to %2$@."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Introduce un valor entre %1$@ y %2$@."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Saisissez une valeur entre %1$@ et %2$@."
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Unesite vrijednost od %1$@ do %2$@."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Masukkan nilai antara %1$@ dan %2$@."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Inserisci un valore tra %1$@ e %2$@."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@〜%2$@の範囲で入力してください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$@~%2$@ 사이의 값을 입력하세요."
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Masukkan nilai antara %1$@ hingga %2$@."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Voer een waarde in van %1$@ tot %2$@."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Introduza um valor entre %1$@ e %2$@."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "กรุณาใส่ค่าระหว่าง %1$@ ถึง %2$@"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Nhập giá trị từ %1$@ đến %2$@."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "请输入 %1$@～%2$@ 之间的数值。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "請輸入 %1$@～%2$@ 之間的數值。"
+          }
+        }
+      }
+    },
+    "Keep Existing Numbers" : {
+      "comment" : "v1.5 (PM 2026-12-19, audit R-09). R-09④: alert button; keeps stored numbers and only fills missing ones.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Bisherige Nummern behalten"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Διατήρηση υπαρχόντων αριθμών"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keep Existing Numbers"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keep Existing Numbers"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Mantener los números actuales"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Garder les numéros actuels"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Zadrži postojeće brojeve"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Pertahankan Nomor Lama"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Mantieni i numeri attuali"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "既存の番号を使う"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "기존 번호 유지"
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Kekalkan Nombor Sedia Ada"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Huidige nummers behouden"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Manter os números atuais"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "ใช้หมายเลขเดิม"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Giữ số hiện có"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "沿用原来编号"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "沿用原來編號"
+          }
+        }
+      }
+    },
+    "Renumber from #1 by Date" : {
+      "comment" : "v1.5 (PM 2026-12-19, audit R-09). R-09④: alert button; renumbers all scuba dives from #1 in date/time order.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ab #1 nach Datum neu nummerieren"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Επαναρίθμηση από #1 κατά ημερομηνία"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Renumber from #1 by Date"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Renumber from #1 by Date"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Renumerar desde #1 por fecha"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Renuméroter dès #1 par date"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Prenumeriraj od #1 po datumu"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Nomori Ulang dari #1 Menurut Tanggal"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Rinumera da #1 per data"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "日時順に #1 から振り直す"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "날짜순으로 #1부터 다시 번호 매기기"
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Nombor Semula dari #1 Ikut Tarikh"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Vanaf #1 op datum hernummeren"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Renumerar a partir de #1 por data"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "เรียงหมายเลขใหม่จาก #1 ตามวันที่"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Đánh số lại từ #1 theo ngày"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "按日期时间从 #1 重新编号"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "依日期時間從 #1 重新編號"
+          }
+        }
+      }
+    },
     "Renumber Later Dives" : {
       "comment" : "v1.5 dive number (PM 2026-12-12, docs/decisions/D-2026-12-12-潛水編號規格.md). Button in the same dialog: shift the consecutive later dives (by time) by the same amount, stopping at the first gap in numbering (PM 2026-12-13).",
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Spätere Tauchgänge neu nummerieren"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Επαναρίθμηση επόμενων καταδύσεων"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1290,10 +2772,82 @@
             "value" : "Renumber Later Dives"
           }
         },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Renumerar las inmersiones posteriores"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Renuméroter les plongées suivantes"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Prenumeriraj kasnije urone"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Nomori Ulang Penyelaman Berikutnya"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Rinumera le immersioni successive"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "以降のダイブも連動して変更"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "이후 다이빙 번호도 변경"
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Nombor Semula Selaman Seterusnya"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Latere duiken hernummeren"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Renumerar os mergulhos seguintes"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "เรียงหมายเลขการดำถัดไปใหม่"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Đánh số lại các lần lặn sau"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "后续潜水依序变动"
           }
         },
         "zh-Hant" : {
@@ -1304,10 +2858,364 @@
         }
       }
     },
+    "sec" : {
+      "comment" : "v1.5 (PM 2026-12-19, audit R-09). R-09⑤a: unit label after the free-dive seconds field (next to \"min\").",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "s"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "s"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "sec"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "sec"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "s"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "s"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "s"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "s"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "s"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "秒"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "초"
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "s"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "s"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "s"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "วินาที"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "giây"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "秒"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "秒"
+          }
+        }
+      }
+    },
+    "Slight (water flow)" : {
+      "comment" : "Water Flow picker option (stored value \"slight\"). Separate key from surface-condition \"Slight\" (audit R-11, 2026-12-19): one shared key could only be translated as either waves or current.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Schwach"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ασθενές"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Slight"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Slight"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Débil"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Faible"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Slabo"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Lemah"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Debole"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "弱い"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "약함"
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Lemah"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Zwak"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Fraca"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "อ่อน"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Yếu"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "轻微"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "輕微"
+          }
+        }
+      }
+    },
+    "Some dive numbers are not in date order. Keep the existing numbers, or renumber all scuba dives from #1 by date and time?" : {
+      "comment" : "v1.5 (PM 2026-12-19, audit R-09). R-09④: alert message.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Einige Tauchgangsnummern stehen nicht in Datumsfolge. Bisherige Nummern behalten oder alle Gerätetauchgänge ab #1 nach Datum und Uhrzeit neu nummerieren?"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ορισμένοι αριθμοί καταδύσεων δεν ακολουθούν τη σειρά ημερομηνιών. Διατήρηση των υπαρχόντων αριθμών ή επαναρίθμηση όλων των αυτόνομων καταδύσεων από #1 κατά ημερομηνία και ώρα;"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Some dive numbers are not in date order. Keep the existing numbers, or renumber all scuba dives from #1 by date and time?"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Some dive numbers are not in date order. Keep the existing numbers, or renumber all scuba dives from #1 by date and time?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Algunos números no siguen el orden de las fechas. ¿Mantener los números actuales o renumerar todas las inmersiones con botella desde #1 por fecha y hora?"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Certains numéros ne suivent pas l’ordre des dates. Garder les numéros actuels ou renuméroter toutes les plongées bouteille à partir de #1 par date et heure ?"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Neki brojevi urona nisu po redu datuma. Zadržati postojeće brojeve ili prenumerirati sve urone s bocom od #1 po datumu i vremenu?"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Beberapa nomor penyelaman tidak sesuai urutan tanggal. Pertahankan nomor lama, atau nomori ulang semua penyelaman scuba dari #1 menurut tanggal dan waktu?"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Alcuni numeri non seguono l’ordine delle date. Mantenere i numeri attuali o rinumerare tutte le immersioni ARA da #1 per data e ora?"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "一部のダイブ番号が日付順になっていません。既存の番号をそのまま使いますか？それとも、すべてのスクーバダイブを日時順に #1 から振り直しますか？"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "일부 다이빙 번호가 날짜 순서와 맞지 않습니다. 기존 번호를 유지할까요, 아니면 모든 스쿠버 다이빙을 날짜와 시간순으로 #1부터 다시 매길까요?"
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Sesetengah nombor selaman tidak ikut susunan tarikh. Kekalkan nombor sedia ada, atau nombor semula semua selaman skuba dari #1 mengikut tarikh dan masa?"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Sommige duiknummers staan niet op datumvolgorde. Huidige nummers behouden of alle duiken met fles vanaf #1 op datum en tijd hernummeren?"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Alguns números não seguem a ordem das datas. Manter os números atuais ou renumerar todos os mergulhos com garrafa a partir de #1 por data e hora?"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "หมายเลขการดำบางรายการไม่เรียงตามวันที่ ต้องการใช้หมายเลขเดิม หรือเรียงหมายเลขการดำสกูบาทั้งหมดใหม่จาก #1 ตามวันที่และเวลา"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Một số số thứ tự lặn không theo thứ tự ngày. Giữ số hiện có, hay đánh số lại tất cả lần lặn bình khí từ #1 theo ngày giờ?"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "部分潜水编号与日期顺序不符。要沿用原来的编号，还是将所有水肺潜水按日期时间从 #1 重新编号？"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "部分潛水編號與日期順序不符。要沿用原來的編號，還是將所有水肺潛水依日期時間從 #1 重新編號？"
+          }
+        }
+      }
+    },
     "The date of this dive is unknown, so earlier dives are not included in this calculation." : {
       "comment" : "Dive detail, tissue loading section: shown when the dive's date was filled in at import (no real date), so earlier dives are not chained (PM 2026-12-16).",
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Das Datum dieses Tauchgangs ist unbekannt, daher sind frühere Tauchgänge in dieser Berechnung nicht enthalten."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Η ημερομηνία αυτής της κατάδυσης είναι άγνωστη, οπότε οι προηγούμενες καταδύσεις δεν περιλαμβάνονται στον υπολογισμό."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1320,10 +3228,82 @@
             "value" : "The date of this dive is unknown, so earlier dives are not included in this calculation."
           }
         },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "La fecha de esta inmersión es desconocida, así que las inmersiones anteriores no se incluyen en este cálculo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "La date de cette plongée est inconnue : les plongées précédentes ne sont pas prises en compte dans ce calcul."
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Datum ovog urona nije poznat pa raniji uroni nisu uključeni u ovaj izračun."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tanggal penyelaman ini tidak diketahui, jadi penyelaman sebelumnya tidak disertakan dalam perhitungan ini."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "La data di questa immersione è sconosciuta, quindi le immersioni precedenti non sono incluse nel calcolo."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "このダイブの日付が不明なため、それ以前のダイブは計算に含めていません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "이 다이빙의 날짜를 알 수 없어 이전 다이빙은 이 계산에 포함되지 않았습니다."
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tarikh selaman ini tidak diketahui, jadi selaman sebelumnya tidak dimasukkan dalam pengiraan ini."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "De datum van deze duik is onbekend, dus eerdere duiken zijn niet meegenomen in deze berekening."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "A data deste mergulho é desconhecida, por isso os mergulhos anteriores não entram neste cálculo."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "ไม่ทราบวันที่ของการดำครั้งนี้ จึงไม่ได้นำการดำก่อนหน้ามารวมในการคำนวณนี้"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Không rõ ngày của lần lặn này, nên các lần lặn trước không được tính vào phép tính này."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "这笔潜水的日期不明，计算时未纳入先前的潜水。"
           }
         },
         "zh-Hant" : {
@@ -1338,6 +3318,18 @@
       "comment" : "v1.5 dive number (PM 2026-12-13; date/time hint added PM 2026-12-14, docs/decisions/D-2026-12-12-潛水編號規格.md). Alert when a new dive's number is greater than the number of the next dive by time (smaller numbers must be earlier).",
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Die Nummer darf nicht größer als die des nächsten Tauchgangs (#%lld) sein. Bitte Datum und Uhrzeit prüfen."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ο αριθμός δεν μπορεί να είναι μεγαλύτερος από της επόμενης κατάδυσης (#%lld). Ελέγξτε την ημερομηνία και την ώρα."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1350,10 +3342,82 @@
             "value" : "The dive number cannot be greater than the next dive (#%lld). Please check that the date and time are correct."
           }
         },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "El número no puede ser mayor que el de la siguiente inmersión (#%lld). Comprueba la fecha y la hora."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Le numéro ne peut pas dépasser celui de la plongée suivante (#%lld). Vérifiez la date et l’heure."
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Broj ne može biti veći od sljedećeg urona (#%lld). Provjerite datum i vrijeme."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Nomor penyelaman tidak boleh lebih besar dari penyelaman berikutnya (#%lld). Periksa tanggal dan waktunya."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Il numero non può superare quello dell’immersione successiva (#%lld). Controlla data e ora."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "ダイブ番号は次のダイブ（#%lld）より大きくできません。日付と時刻が正しいか確認してください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "다이빙 번호는 다음 다이빙(#%lld)보다 클 수 없습니다. 날짜와 시간이 맞는지 확인하세요."
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Nombor selaman tidak boleh melebihi selaman seterusnya (#%lld). Sila semak tarikh dan masa."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Het duiknummer kan niet hoger zijn dan dat van de volgende duik (#%lld). Controleer de datum en tijd."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "O número não pode ser superior ao do mergulho seguinte (#%lld). Verifique a data e a hora."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "หมายเลขต้องไม่มากกว่าการดำครั้งถัดไป (#%lld) โปรดตรวจสอบวันที่และเวลา"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Số thứ tự không thể lớn hơn lần lặn sau (#%lld). Hãy kiểm tra ngày và giờ."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "潜水编号不能大于后一笔潜水（#%lld），请确认日期与时间是否正确。"
           }
         },
         "zh-Hant" : {
@@ -1368,6 +3432,18 @@
       "comment" : "v1.5 dive number (PM 2026-12-12, docs/decisions/D-2026-12-12-潛水編號規格.md). Alert when the entered number is not greater than the previous dive's number (numbers increase with time).",
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Die Nummer muss größer als die des vorherigen Tauchgangs (#%lld) sein."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ο αριθμός πρέπει να είναι μεγαλύτερος από της προηγούμενης κατάδυσης (#%lld)."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1380,10 +3456,82 @@
             "value" : "The dive number must be greater than the previous dive (#%lld)."
           }
         },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "El número debe ser mayor que el de la inmersión anterior (#%lld)."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Le numéro doit être supérieur à celui de la plongée précédente (#%lld)."
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Broj mora biti veći od prethodnog urona (#%lld)."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Nomor penyelaman harus lebih besar dari penyelaman sebelumnya (#%lld)."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Il numero deve superare quello dell’immersione precedente (#%lld)."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "ダイブ番号は前のダイブ（#%lld）より大きくしてください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "다이빙 번호는 이전 다이빙(#%lld)보다 커야 합니다."
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Nombor selaman mesti melebihi selaman sebelumnya (#%lld)."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Het duiknummer moet hoger zijn dan dat van de vorige duik (#%lld)."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "O número tem de ser superior ao do mergulho anterior (#%lld)."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "หมายเลขต้องมากกว่าการดำครั้งก่อน (#%lld)"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Số thứ tự phải lớn hơn lần lặn trước (#%lld)."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "潜水编号必须大于前一笔潜水（#%lld）。"
           }
         },
         "zh-Hant" : {
@@ -1398,6 +3546,18 @@
       "comment" : "v1.5 dive number (PM 2026-12-14, docs/decisions/D-2026-12-12-潛水編號規格.md 補充五). Alert after saving a new dive with a blank number, or changing a dive back to scuba, when it was numbered by date and no free number existed. %1$lld = this dive's number, %2$lld = smallest original number of the dives that moved (usually the same).",
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Dieser Tauchgang ist jetzt #%1$lld. Die bisherige #%2$lld und spätere wurden der Reihe nach neu nummeriert."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Αυτή η κατάδυση είναι τώρα #%1$lld. Η πρώην #%2$lld και οι επόμενες αριθμήθηκαν ξανά με τη σειρά."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1410,10 +3570,82 @@
             "value" : "This dive is now #%1$lld. The former #%2$lld and later dives were renumbered in order."
           }
         },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Esta inmersión es ahora la #%1$lld. La antigua #%2$lld y las posteriores se han renumerado en orden."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Cette plongée est maintenant #%1$lld. L’ancien #%2$lld et les suivantes ont été renumérotées dans l’ordre."
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ovaj uron sada je #%1$lld. Bivši #%2$lld i kasniji uroni prenumerirani su redom."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Penyelaman ini sekarang #%1$lld. #%2$lld sebelumnya dan penyelaman berikutnya dinomori ulang berurutan."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Questa immersione ora è la #%1$lld. L’ex #%2$lld e le successive sono state rinumerate in ordine."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "このダイブは #%1$lld になりました。元の #%2$lld 以降のダイブは順に番号を振り直しました。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "이 다이빙은 이제 #%1$lld입니다. 기존 #%2$lld 및 이후 다이빙의 번호가 차례로 바뀌었습니다."
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Selaman ini kini #%1$lld. #%2$lld sebelum ini dan selaman seterusnya dinombor semula mengikut urutan."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Deze duik is nu #%1$lld. De vroegere #%2$lld en latere duiken zijn op volgorde hernummerd."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Este mergulho é agora o #%1$lld. O antigo #%2$lld e os seguintes foram renumerados por ordem."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "การดำครั้งนี้เป็น #%1$lld แล้ว #%2$lld เดิมและการดำถัดไปถูกเรียงหมายเลขใหม่ตามลำดับ"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Lần lặn này giờ là #%1$lld. #%2$lld cũ và các lần lặn sau đã được đánh số lại theo thứ tự."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "这笔潜水编为 #%1$lld，原 #%2$lld 及之后的潜水已依序重新编号。"
           }
         },
         "zh-Hant" : {
@@ -1428,6 +3660,18 @@
       "comment" : "v1.5 dive number (PM 2026-12-12, docs/decisions/D-2026-12-12-潛水編號規格.md). Dialog message when only 'Renumber Later Dives' is possible.",
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Diese Nummer ist nicht kleiner als die des nächsten Tauchgangs, daher müssen spätere Tauchgänge neu nummeriert werden."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Αυτός ο αριθμός δεν είναι μικρότερος από της επόμενης κατάδυσης, οπότε οι επόμενες πρέπει να αριθμηθούν ξανά."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1440,10 +3684,82 @@
             "value" : "This number is not lower than the next dive, so later dives must be renumbered."
           }
         },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Este número no es menor que el de la siguiente inmersión, así que hay que renumerar las posteriores."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ce numéro n’est pas inférieur à celui de la plongée suivante : les plongées suivantes doivent être renumérotées."
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ovaj broj nije manji od sljedećeg urona pa se kasniji uroni moraju prenumerirati."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Nomor ini tidak lebih kecil dari penyelaman berikutnya, jadi penyelaman berikutnya harus dinomori ulang."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Questo numero non è inferiore a quello dell’immersione successiva, quindi le successive vanno rinumerate."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "この番号は次のダイブ以上のため、以降のダイブも変更する必要があります。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "이 번호는 다음 다이빙보다 작지 않으므로 이후 다이빙의 번호도 바꿔야 합니다."
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Nombor ini tidak lebih kecil daripada selaman seterusnya, jadi selaman seterusnya mesti dinombor semula."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Dit nummer is niet lager dan dat van de volgende duik, dus latere duiken moeten worden hernummerd."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Este número não é inferior ao do mergulho seguinte, por isso os seguintes têm de ser renumerados."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "หมายเลขนี้ไม่น้อยกว่าการดำครั้งถัดไป จึงต้องเรียงหมายเลขการดำถัดไปใหม่"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Số này không nhỏ hơn lần lặn sau, nên các lần lặn sau phải được đánh số lại."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "这个编号不小于下一笔潜水，后续潜水必须一起变动。"
           }
         },
         "zh-Hant" : {
@@ -1458,6 +3774,18 @@
       "comment" : "v1.5 dive number (PM 2026-12-12, docs/decisions/D-2026-12-12-潛水編號規格.md). Footer under the Auto Numbering toggle in Settings.",
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Wenn aktiviert, erhalten neue und importierte Gerätetauchgänge automatisch die nächste Nummer; Gerätetauchgänge ohne Nummer werden nach Datum nummeriert."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Όταν είναι ενεργή, οι νέες και οι εισαγόμενες αυτόνομες καταδύσεις παίρνουν αυτόματα τον επόμενο αριθμό, και όσες δεν έχουν αριθμό αριθμούνται κατά ημερομηνία."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1470,10 +3798,82 @@
             "value" : "When on, new and imported scuba dives get the next number automatically, and scuba dives without a number are numbered in date order."
           }
         },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Si está activada, las inmersiones con botella nuevas e importadas reciben automáticamente el siguiente número, y las que no tienen número se numeran por fecha."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Activée, les plongées bouteille ajoutées ou importées reçoivent automatiquement le numéro suivant, et celles sans numéro sont numérotées par date."
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Kad je uključeno, novi i uvezeni uroni s bocom automatski dobivaju sljedeći broj, a uroni s bocom bez broja numeriraju se po datumu."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Jika aktif, penyelaman scuba baru dan yang diimpor otomatis mendapat nomor berikutnya, dan penyelaman scuba tanpa nomor dinomori menurut tanggal."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Se attiva, le immersioni ARA nuove e importate ricevono automaticamente il numero successivo, e quelle senza numero vengono numerate per data."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "オンにすると、追加・読み込みしたスクーバダイブに自動で続き番号が付き、番号のないスクーバダイブには日付順に番号が付きます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "켜면 새로 추가하거나 가져온 스쿠버 다이빙에 다음 번호가 자동으로 매겨지고, 번호가 없는 스쿠버 다이빙은 날짜순으로 번호가 매겨집니다."
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Apabila dihidupkan, selaman skuba baharu dan yang diimport mendapat nombor seterusnya secara automatik, dan selaman skuba tanpa nombor dinomborkan mengikut tarikh."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Indien aan krijgen nieuwe en geïmporteerde duiken met fles automatisch het volgende nummer, en duiken zonder nummer worden op datum genummerd."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Se ativada, os mergulhos com garrafa novos e importados recebem automaticamente o número seguinte, e os que não têm número são numerados por data."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "เมื่อเปิด การดำสกูบาที่เพิ่มหรือนำเข้าใหม่จะได้หมายเลขถัดไปอัตโนมัติ และการดำสกูบาที่ไม่มีหมายเลขจะได้หมายเลขตามวันที่"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Khi bật, các lần lặn bình khí mới và được nhập sẽ tự nhận số tiếp theo, còn lần lặn bình khí chưa có số sẽ được đánh số theo ngày."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "开启后，新增与导入的水肺潜水会自动接续编号；没有编号的水肺潜水会按日期补上编号。"
           }
         },
         "zh-Hant" : {
@@ -1488,6 +3888,18 @@
       "comment" : "v1.5 dive number (PM 2026-12-14 edge-case review, docs/decisions/D-2026-12-12-潛水編號規格.md 補充八). Alert when editing only the date moves the dive after a later-numbered dive. %1$lld = this dive, %2$lld = the dive it would follow.",
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Mit diesem Datum käme #%1$lld nach #%2$lld. Bitte Nummer oder Datum ändern."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Με αυτή την ημερομηνία, η #%1$lld θα ερχόταν μετά την #%2$lld. Αλλάξτε τον αριθμό ή την ημερομηνία."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1500,10 +3912,82 @@
             "value" : "With this date, #%1$lld would come after #%2$lld. Please change the number or the date."
           }
         },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Con esta fecha, la #%1$lld quedaría después de la #%2$lld. Cambia el número o la fecha."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Avec cette date, #%1$lld viendrait après #%2$lld. Modifiez le numéro ou la date."
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "S ovim datumom #%1$lld bi došao nakon #%2$lld. Promijenite broj ili datum."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Dengan tanggal ini, #%1$lld akan berada setelah #%2$lld. Ubah nomor atau tanggalnya."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Con questa data, la #%1$lld verrebbe dopo la #%2$lld. Modifica il numero o la data."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "この日付では #%1$lld が #%2$lld より後になります。番号か日付を変更してください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "이 날짜로는 #%1$lld이(가) #%2$lld 뒤에 오게 됩니다. 번호나 날짜를 바꾸세요."
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Dengan tarikh ini, #%1$lld akan berada selepas #%2$lld. Sila ubah nombor atau tarikh."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Met deze datum komt #%1$lld na #%2$lld. Wijzig het nummer of de datum."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Com esta data, o #%1$lld ficaria depois do #%2$lld. Altere o número ou a data."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "วันที่นี้จะทำให้ #%1$lld อยู่หลัง #%2$lld โปรดเปลี่ยนหมายเลขหรือวันที่"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Với ngày này, #%1$lld sẽ đứng sau #%2$lld. Hãy đổi số hoặc ngày."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "这个日期会让 #%1$lld 排在 #%2$lld 之后，请更改编号或日期。"
           }
         },
         "zh-Hant" : {
@@ -1518,6 +4002,18 @@
       "comment" : "v1.5 dive number (PM 2026-12-14 edge-case review, docs/decisions/D-2026-12-12-潛水編號規格.md 補充八). Alert when editing only the date moves the dive before an earlier-numbered dive. %1$lld = this dive, %2$lld = the dive it would precede.",
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Mit diesem Datum käme #%1$lld vor #%2$lld. Bitte Nummer oder Datum ändern."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Με αυτή την ημερομηνία, η #%1$lld θα ερχόταν πριν από την #%2$lld. Αλλάξτε τον αριθμό ή την ημερομηνία."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1530,10 +4026,82 @@
             "value" : "With this date, #%1$lld would come before #%2$lld. Please change the number or the date."
           }
         },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Con esta fecha, la #%1$lld quedaría antes de la #%2$lld. Cambia el número o la fecha."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Avec cette date, #%1$lld viendrait avant #%2$lld. Modifiez le numéro ou la date."
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "S ovim datumom #%1$lld bi došao prije #%2$lld. Promijenite broj ili datum."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Dengan tanggal ini, #%1$lld akan berada sebelum #%2$lld. Ubah nomor atau tanggalnya."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Con questa data, la #%1$lld verrebbe prima della #%2$lld. Modifica il numero o la data."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "この日付では #%1$lld が #%2$lld より前になります。番号か日付を変更してください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "이 날짜로는 #%1$lld이(가) #%2$lld 앞에 오게 됩니다. 번호나 날짜를 바꾸세요."
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Dengan tarikh ini, #%1$lld akan berada sebelum #%2$lld. Sila ubah nombor atau tarikh."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Met deze datum komt #%1$lld vóór #%2$lld. Wijzig het nummer of de datum."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Com esta data, o #%1$lld ficaria antes do #%2$lld. Altere o número ou a data."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "วันที่นี้จะทำให้ #%1$lld อยู่ก่อน #%2$lld โปรดเปลี่ยนหมายเลขหรือวันที่"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Với ngày này, #%1$lld sẽ đứng trước #%2$lld. Hãy đổi số hoặc ngày."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "这个日期会让 #%1$lld 排在 #%2$lld 之前，请更改编号或日期。"
           }
         },
         "zh-Hant" : {
@@ -1548,6 +4116,18 @@
       "comment" : "v1.5 dive number (PM 2026-12-12, docs/decisions/D-2026-12-12-潛水編號規格.md). Body of the milestone card. Uses '#N' to avoid ordinal and plural forms.",
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Du hast Tauchgang Nr. %lld erreicht."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Φτάσατε την κατάδυση #%lld."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1560,10 +4140,82 @@
             "value" : "You've reached dive #%lld."
           }
         },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Has llegado a la inmersión n.º %lld."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Vous avez atteint la plongée n° %lld."
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Dosegli ste uron br. %lld."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Anda telah mencapai penyelaman ke-%lld."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Hai raggiunto l’immersione n. %lld."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "通算 %lld ダイブを達成しました。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%lld번째 다이빙을 달성했습니다."
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Anda telah mencapai selaman ke-%lld."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Je hebt duik nr. %lld bereikt."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Chegou ao mergulho n.º %lld."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "คุณดำน้ำครบครั้งที่ %lld แล้ว"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Bạn đã đạt lần lặn thứ %lld."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "已达成第 %lld 潜。"
           }
         },
         "zh-Hant" : {
@@ -4075,10 +6727,112 @@
     "Ascent rate stayed above %1$.0f m/min (%2$.1f ft/min) for %3$d seconds." : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Die Aufstiegsrate lag %3$d Sekunden lang über %1$.0f m/min (%2$.1f ft/min)."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Η ταχύτητα ανόδου έμεινε πάνω από %1$.0f μ/λεπτό (%2$.1f πόδια/λεπτό) για %3$d δευτερόλεπτα."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ascent rate stayed above %1$.0f m/min (%2$.1f ft/min) for %3$d seconds."
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ascent rate stayed above %1$.0f m/min (%2$.1f ft/min) for %3$d seconds."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "La velocidad de ascenso se mantuvo por encima de %1$.0f m/min (%2$.1f pies/min) durante %3$d segundos."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "La vitesse de remontée est restée au-dessus de %1$.0f m/min (%2$.1f pi/min) pendant %3$d secondes."
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Brzina uspona ostala je iznad %1$.0f m/min (%2$.1f ft/min) tijekom %3$d sekundi."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Laju naik tetap di atas %1$.0f m/menit (%2$.1f ft/menit) selama %3$d detik."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "La velocità di risalita è rimasta sopra %1$.0f m/min (%2$.1f ft/min) per %3$d secondi."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "浮上速度が%3$d秒間、%1$.0f m/分（%2$.1f ft/分）を超え続けました。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "상승 속도가 %3$d초 동안 %1$.0f m/분(%2$.1f ft/분)을 넘었습니다."
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Kadar menaik kekal melebihi %1$.0f m/min (%2$.1f ka/min) selama %3$d saat."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "De stijgsnelheid bleef %3$d seconden boven %1$.0f m/min (%2$.1f ft/min)."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "A velocidade de subida manteve-se acima de %1$.0f m/min (%2$.1f pés/min) durante %3$d segundos."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "อัตราการขึ้นสูงกว่า %1$.0f ม./นาที (%2$.1f ฟุต/นาที) ต่อเนื่อง %3$d วินาที"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tốc độ lên vượt %1$.0f m/phút (%2$.1f ft/phút) liên tục trong %3$d giây."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "上升速率持续超过 %1$.0f 米/分（%2$.1f 英尺/分）达 %3$d 秒。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "上升速率持續超過 %1$.0f 公尺/分（%2$.1f 英呎/分）達 %3$d 秒。"
           }
         }
       }
@@ -8048,6 +10802,18 @@
       "comment" : "Alert title. v1.5 dive number (PM 2026-12-14, docs/decisions/D-2026-12-12-潛水編號規格.md). Shown after import, or saving a new dive with a blank number / changing a dive back to scuba, when a dive was numbered by date and there was no free number, so later dives were renumbered.",
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tauchgangsnummern aktualisiert"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Οι αριθμοί καταδύσεων ενημερώθηκαν"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8060,10 +10826,82 @@
             "value" : "Dive Numbers Updated"
           }
         },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Números de inmersión actualizados"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Numéros de plongée mis à jour"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Brojevi urona ažurirani"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Nomor Penyelaman Diperbarui"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Numeri delle immersioni aggiornati"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "ダイブ番号を更新しました"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "다이빙 번호가 업데이트됨"
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Nombor Selaman Dikemas Kini"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Duiknummers bijgewerkt"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Números de mergulho atualizados"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "อัปเดตหมายเลขการดำน้ำแล้ว"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Đã cập nhật số thứ tự lặn"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "潜水编号已更新"
           }
         },
         "zh-Hant" : {
@@ -22657,8 +25495,8 @@
         },
         "el" : {
           "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ήρεμη"
+            "state" : "needs_review",
+            "value" : "Ελαφρώς κυματώδης"
           }
         },
         "en" : {
@@ -22687,14 +25525,14 @@
         },
         "hr" : {
           "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mirno"
+            "state" : "needs_review",
+            "value" : "Lagano valovito"
           }
         },
         "id" : {
           "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tenang"
+            "state" : "needs_review",
+            "value" : "Sedikit berombak"
           }
         },
         "it" : {
@@ -22705,26 +25543,26 @@
         },
         "ja" : {
           "stringUnit" : {
-            "state" : "translated",
-            "value" : "穏やか"
+            "state" : "needs_review",
+            "value" : "やや波あり"
           }
         },
         "ko" : {
           "stringUnit" : {
-            "state" : "translated",
-            "value" : "잔잔함"
+            "state" : "needs_review",
+            "value" : "약한 파도"
           }
         },
         "ms" : {
           "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tenang"
+            "state" : "needs_review",
+            "value" : "Sedikit berombak"
           }
         },
         "nl" : {
           "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kalm"
+            "state" : "needs_review",
+            "value" : "Licht golvend"
           }
         },
         "pt-PT" : {
@@ -22741,8 +25579,8 @@
         },
         "vi" : {
           "stringUnit" : {
-            "state" : "translated",
-            "value" : "Biển êm"
+            "state" : "needs_review",
+            "value" : "Sóng nhẹ"
           }
         },
         "zh-Hans" : {
@@ -22753,8 +25591,8 @@
         },
         "zh-Hant" : {
           "stringUnit" : {
-            "state" : "translated",
-            "value" : "輕微"
+            "state" : "needs_review",
+            "value" : "微浪"
           }
         }
       }
@@ -24169,8 +27007,8 @@
         },
         "ko" : {
           "stringUnit" : {
-            "state" : "translated",
-            "value" : "맑음"
+            "state" : "needs_review",
+            "value" : "화창함"
           }
         },
         "ms" : {
@@ -24205,14 +27043,14 @@
         },
         "zh-Hans" : {
           "stringUnit" : {
-            "state" : "translated",
-            "value" : "晴朗"
+            "state" : "needs_review",
+            "value" : "晴天"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
-            "state" : "translated",
-            "value" : "晴朗"
+            "state" : "needs_review",
+            "value" : "晴天"
           }
         }
       }
@@ -24445,10 +27283,112 @@
     "Sustained Ascent Rate Alert" : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Warnung: anhaltende Aufstiegsrate"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ειδοποίηση Παρατεταμένης Ταχύτητας Ανόδου"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sustained Ascent Rate Alert"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sustained Ascent Rate Alert"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Alerta de velocidad de ascenso sostenida"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Alerte de vitesse de remontée prolongée"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Upozorenje o dugotrajnoj brzini uspona"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Peringatan Kecepatan Naik Berkelanjutan"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Avviso velocità di risalita prolungata"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "浮上速度超過の継続警告"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "지속 상승 속도 경고"
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Amaran Kadar Naik Berterusan"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Waarschuwing aanhoudende stijgsnelheid"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Alerta de velocidade de subida prolongada"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "แจ้งเตือนอัตราการขึ้นต่อเนื่อง"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Cảnh báo tốc độ lên kéo dài"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "持续上升速率警报"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "持續上升速率警報"
           }
         }
       }
@@ -25930,8 +28870,8 @@
         },
         "el" : {
           "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ώρα"
+            "state" : "needs_review",
+            "value" : "Χρόνος"
           }
         },
         "en" : {
@@ -25948,14 +28888,14 @@
         },
         "es" : {
           "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hora"
+            "state" : "needs_review",
+            "value" : "Tiempo"
           }
         },
         "fr" : {
           "stringUnit" : {
-            "state" : "translated",
-            "value" : "Heure"
+            "state" : "needs_review",
+            "value" : "Temps"
           }
         },
         "hr" : {
@@ -25972,14 +28912,14 @@
         },
         "it" : {
           "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ora"
+            "state" : "needs_review",
+            "value" : "Tempo"
           }
         },
         "ja" : {
           "stringUnit" : {
-            "state" : "translated",
-            "value" : "時刻"
+            "state" : "needs_review",
+            "value" : "経過時間"
           }
         },
         "ko" : {
@@ -26002,8 +28942,8 @@
         },
         "pt-PT" : {
           "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hora"
+            "state" : "needs_review",
+            "value" : "Tempo"
           }
         },
         "th" : {
@@ -29310,8 +32250,8 @@
         },
         "el" : {
           "stringUnit" : {
-            "state" : "translated",
-            "value" : "Κοστούμι"
+            "state" : "needs_review",
+            "value" : "Στολή κατάδυσης"
           }
         },
         "en" : {
@@ -29400,8 +32340,8 @@
         },
         "zh-Hans" : {
           "stringUnit" : {
-            "state" : "translated",
-            "value" : "潜水服 或 湿衣"
+            "state" : "needs_review",
+            "value" : "潜水服"
           }
         },
         "zh-Hant" : {
