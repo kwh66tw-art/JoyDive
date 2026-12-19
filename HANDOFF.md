@@ -3,11 +3,11 @@
 > 交接文件（固定檔名滾動式）。前一版：`docs/handoff-archive/HANDOFF_2026-12-16.md`（再前：`HANDOFF_2026-12-14.md`）。
 
 ## 交接時間
-2026-12-19（產生方式：/handoff skill，session JD2-lb_CC01）
+2026-12-19 晚（產生方式：/handoff skill，session JD2-lb_CC01；同日第二次更新：增長計劃與網站／分工裁示）
 
 ## 目前狀態
 - **里程碑**：線上 **v1.4（5）** iOS＋macOS。**v1.5 開發中**（未排程送審）：評分邀請、macOS 工具列固定、潛水編號、列表卡片 #N、新增頁灰字提示、12-16 外部稽核修正、殘氮前導鏈、**12-19：App Icon 改 JD、稽核第二／三組、自潛時間分＋秒**。細節 `CHANGELOG.md` [Unreleased]；送審前待辦 `docs/SUBMISSION_CHECK_NEXT.md` 最上段。
-- **git**：程式最後一筆 `c5851c7`（自潛分＋秒），已推送（origin/main＝`c5851c7`，12-19 推送 `9bbbf11..c5851c7`）。本交接＋送審檢查＋12-19 文件複查（CHANGELOG 段落錯置、ARCHITECTURE 檔案表與 schema）為其後的文件變更（提交／推送狀態以 `git status`、`git log origin/main..HEAD` 為準）。
+- **git**：程式最後一筆 `c5851c7`（自潛分＋秒）；文件最後一筆 `bf6e133`（交接、文件複查、CLAUDE.md 308/0/1）；皆已推送（origin/main＝`bf6e133`）。**未追蹤**：`docs/reports/R-2026-12-19-曝光與下載提升計劃.md`（總指揮與 App-lb 建議不提交，repo 公開，⏳ PM）；本次 HANDOFF／送審檢查更新未提交。
 - **測試**：`run_tests.sh logbook` **308／0／1**（12-19；家族總指揮 JD2-Fami_03 重跑相符；唯一 skip＝StoreKit 價格測試）。inject（提交後乾淨樹）：編號 `index + 1→+2` RED、`weightKg 0...12→0...13` RED、秒補零拿掉 RED。
 - **共用層**：DiveKit **v9.21.0**、DiveImportKit **v0.10.0**（12-19 `describe --tags` 核對）。
 - **版號**：產物仍 1.4（5）；v1.5 送審時改 1.5（6）。
@@ -19,6 +19,16 @@
 | `72fc7ce` | App Icon：JD² → JD、Icon Composer `.icon` 分層（B 版整組垂直置中）；決策 `docs/decisions/D-2026-12-19-App-Icon改JD與Icon-Composer分層.md` | iOS 模擬器主畫面、ictool 三外觀、macOS 圖示（`docs/screenshots/2026-12-19_app-icon-JD/`）；**未驗**：Mac Dock、iOS 17／macOS 14 實機 |
 | `29bd95b` | 稽核 R-09①（編號從 #1，「#0」訊息）、R-09④（開自動編號時順序顛倒才問：保留舊號／依日期從 #1 重編）、R-09⑤（自潛分＋秒輸入；欄位範圍防呆 `DiveInputLimits`：深度 0–200 m、時間 1 s–3 h、配重 0–12 kg、能見度 0–80 m 等，紅字提示＋擋存）、W-01、W-05、W-14、R-10（v1.5 新字串＋上升速率兩句補齊 18 語）、R-11（Slight／Sunny／Wetsuit／Time 誤譯） | 305/0/1；SE 希臘文截圖 `docs/screenshots/2026-12-19_audit-R09/01–03` |
 | `c5851c7` | 自潛時間一律分＋秒（PM 定寫法 `1min30s`／`45s`，秒補零）：列表、詳細頁、地圖卡片；讀屏用系統 `DateComponentsFormatter` 完整單字；編輯頁讀屏改 `Duration: %@` | 308/0/1；`04`、`05` 截圖；**地圖卡片未截圖**（同函式） |
+
+## 12-19 PM 裁示（經家族總指揮轉達，家族決策 `_JD2-family/decisions/2026-12-19_產品網頁架構與Claude-AGY分工.md`，`e241ce1`／`cfdf901`／`70ac5fd`）
+- **分工**：Claude＝JD 主力程式碼；**AGY**＝次要工作與外部稽核（程式碼稽核、翻譯校對、網頁建置、市場研究、外部搜尋、**商店頁與網頁截圖**）。App-lb 驗收用截圖（ui-verify、開工三欄量具）仍自己拍（總指揮解讀，PM 可否決）。
+- **網站**：`AppProject/網站維護/` 統一管理，AGY 建置、Claude 依 G1–G5 稽核；暫時網址 `https://joydive.pages.dev/<產品>/`，之後搬公司網域。**App-lb 產品頁 `https://joydive.pages.dev/joydive-lb/`（PM 12-19 在本 session 定小寫）**，已轉總指揮同步 `URL_REGISTRY.md`。**App-lb 不寫入 `網站維護/`**，稽核時提供功能事實（隱私權頁每句對到 `file:line`）。
+- **repo 改私人（順序固定）**：App 改版 → 隱私權頁搬進 `/joydive-lb/` → 新網址通過 G5-b → PM 改 ASC 支援／隱私權兩個網址並確認 → 舊網址下線 → repo 改私人。**之前 JD2-Logbook 仍是公開 repo**：ASC 原始數字、本機路徑、帳號、Team ID、個資一律不進 repo。線上隱私權頁標題仍是舊名（已記在 `URL_REGISTRY.md`，搬遷時一併改，現在不動）。
+
+## 增長計劃（`docs/reports/R-2026-12-19-曝光與下載提升計劃.md`，未追蹤）
+- PM 指示以 PM 內部 ASC 診斷報告（12-11）＋OSTEr 報告 R-2026-12-11／12-17／12-18＋OSTEr 官網為基礎規劃；總指揮已審，已交 PM，**§6 待 PM 決定 7 項**（第 4 項路徑已定）：名稱是否加描述詞、現行商店頁品牌字樣與「只寫檔案格式算不算品牌」（法務）、教學機構名稱、四語文案與 462 條翻譯審稿（可交 AGY）、iPad／Mac 付費／分享卡優先序、本文是否提交（建議不提交）、zh-Hant／ja 關鍵字移除「減壓／減圧」（總指揮建議）。
+- 紅線表 15 條（§2）：不寫同步、不用舊名、名稱副標關鍵字截圖不放 free、不宣稱 trimix／計劃器／SAC、不點名競品、不寫電腦錶品牌、不暗示減壓指引、不用「100% private／offline」、不操縱搜尋與評價等。
+- ⚠️ 原計劃所在的 PM 內部（AGY）目錄只當規格參考；其中含個資的報告不開、不引用、不列檔名；本機路徑不寫進本 repo。
 
 ## 進行中的決策（尚未定案）
 - **翻譯審稿**：`Localizable.xcstrings` 目前 **462 條／35 鍵** `needs_review`（R-10／R-11、v1.5 新字串、`Duration: %@`），PM 審完才改 `translated`。未翻：`AL100 (14L)`、`Developer Tools`。
@@ -33,7 +43,7 @@
 3. 畫面補驗（前版遺留）：`.zip`／`.db` 選檔、詳細頁「日期不明」說明句、大於後一筆擋存提示框、地圖卡片自潛時間；PM iPhone 重裝最新 build 真機重驗。
 4. PM 審翻譯（462 條）→ 改 `translated`。
 5. 送審前：版號 1.5（6）、What's New 定稿、iOS 英文關鍵字（需 PM 文字）。
-6. `CLAUDE.md` v1.5 行測試數仍寫 295/0/1（現為 308/0/1）——改 `CLAUDE.md` 要 PM 在本 session 同意，尚未改。
+6. 增長計劃 §6 待 PM 決定；網站稽核（G1）時提供隱私權頁每句的 `file:line`。App 顯示名改 JoyDive-lb 的範圍盤點（`CFBundleDisplayName`、ASC、App 內字串）。
 
 ## 陷阱提醒
 **12-19 新增**
