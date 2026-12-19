@@ -15,6 +15,8 @@ import GoogleMobileAds
 struct JD2_LogbookApp: App {
 
     @State private var languageManager = AppLanguageManager()
+    /// v1.5（E2）：從系統開啟的檔案（Finder 雙擊／分享）⇒ 匯入分頁處理。
+    @State private var openFileRequest = OpenFileRequest()
 
     init() {
         #if canImport(GoogleMobileAds)
@@ -38,6 +40,12 @@ struct JD2_LogbookApp: App {
             }
             .environment(languageManager)
             .environment(\.locale, languageManager.locale)
+            .environment(openFileRequest)
+            .onOpenURL { url in openFileRequest.receive(url) }
+            #if os(macOS)
+            // macOS：已開啟的視窗接手外部開檔，不另開新視窗（未加時 Finder 開檔會多開一個視窗，2026-12-19 實測）。
+            .handlesExternalEvents(preferring: ["*"], allowing: ["*"])
+            #endif
         }
         .modelContainer(DiveLogDatabase.shared.modelContainer)
         #if os(macOS)

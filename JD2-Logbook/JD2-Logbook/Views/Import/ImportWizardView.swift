@@ -30,6 +30,8 @@ struct ImportWizardView: View {
     @Environment(AppLanguageManager.self) private var languageManager
     /// v1.5：系統評分邀請（時機見 `ReviewPromptPolicy`）
     @Environment(\.requestReview) private var requestReview
+    /// v1.5（E2）：從系統開啟的檔案（Finder 雙擊／分享），與選檔走同一流程。
+    @Environment(OpenFileRequest.self) private var openFileRequest
     @State private var step: ImportStep = .ready
     @State private var showFilePicker = false
     /// 顯示在 ready 頁的上次選擇摘要（"dive.uddf" 或 "3 files"）
@@ -54,11 +56,20 @@ struct ImportWizardView: View {
 
     var body: some View {
         // macOS：NavigationStack 由 MainTabView 容器層提供（避免雙層 nav bar 產生頂部空白）
-        #if os(iOS)
-        NavigationStack { importContent }
-        #else
-        importContent
-        #endif
+        Group {
+            #if os(iOS)
+            NavigationStack { importContent }
+            #else
+            importContent
+            #endif
+        }
+        // v1.5（E2）：系統開啟的檔案（放在 body，主內容的修飾鏈已長到型別檢查逾時）
+        .onChange(of: openFileRequest.pendingURLs.count, initial: true) { _, _ in
+            importOpenedFilesIfIdle()
+        }
+        .onChange(of: isImporting) { _, importing in
+            if !importing { importOpenedFilesIfIdle() }
+        }
     }
 
     private var importContent: some View {
@@ -529,70 +540,86 @@ struct ImportWizardView: View {
     private func handleFilePickerResult(_ result: Result<[URL], Error>) {
         switch result {
         case .success(let urls):
-            guard !urls.isEmpty else { return }
-            // 進入掃描狀態，立即給用戶視覺反饋
-            step = .importing(current: 0, total: 0, fileName: "")
-
-            Task { @MainActor in
-                let tempDir = FileManager.default.temporaryDirectory
-                // (displayName, tempURL)：displayName 保留原始檔名供 UI 顯示
-                var tempFiles: [(name: String, url: URL)] = []
-
-                for pickerURL in urls {
-                    let accessed = pickerURL.startAccessingSecurityScopedResource()
-
-                    var isDir: ObjCBool = false
-                    FileManager.default.fileExists(atPath: pickerURL.path, isDirectory: &isDir)
-
-                    if isDir.boolValue {
-                        // 資料夾：在 security scope 有效期間枚舉並複製全部支援檔案
-                        let found = enumerateSupportedFiles(in: pickerURL)
-                        for fileURL in found {
-                            let tempURL = tempDir.appendingPathComponent(
-                                UUID().uuidString + "_" + fileURL.lastPathComponent
-                            )
-                            if (try? FileManager.default.copyItem(at: fileURL, to: tempURL)) != nil {
-                                tempFiles.append((name: fileURL.lastPathComponent, url: tempURL))
-                            }
-                        }
-                    } else {
-                        // 單一檔案
-                        let tempURL = tempDir.appendingPathComponent(
-                            UUID().uuidString + "_" + pickerURL.lastPathComponent
-                        )
-                        if (try? FileManager.default.copyItem(at: pickerURL, to: tempURL)) != nil {
-                            tempFiles.append((name: pickerURL.lastPathComponent, url: tempURL))
-                        }
-                    }
-
-                    if accessed { pickerURL.stopAccessingSecurityScopedResource() }
-                }
-
-                guard !tempFiles.isEmpty else {
-                    step = .failure(message: languageManager.localized("No supported dive log files found."))
-                    return
-                }
-
-                selectedFileLabel = tempFiles.count == 1
-                    ? tempFiles[0].name
-                    : "\(tempFiles.count) files"
-
-                await runBatchImport(tempFiles: tempFiles)
-            }
-
+            importFiles(at: urls, deleteSystemDeliveredCopies: false)
         case .failure(let error):
             step = .failure(message: userFacingReason(for: error))
         }
     }
 
+    private var isImporting: Bool {
+        if case .importing = step { return true }
+        return false
+    }
+
+    /// v1.5（E2）：取走系統開啟的檔案並匯入；匯入進行中先不取，結束後（`isImporting` 變 false）再取。
+    private func importOpenedFilesIfIdle() {
+        guard !isImporting, !openFileRequest.pendingURLs.isEmpty else { return }
+        importFiles(at: openFileRequest.take(), deleteSystemDeliveredCopies: true)
+    }
+
+    /// 選檔與系統開啟共用：複製到暫存（security scope 期間）→ 批次匯入。
+    /// `deleteSystemDeliveredCopies`：系統交付到 App 容器 Documents 底下的副本（iOS Inbox）複製後刪除。
+    private func importFiles(at urls: [URL], deleteSystemDeliveredCopies: Bool) {
+        guard !urls.isEmpty else { return }
+        // 進入掃描狀態，立即給用戶視覺反饋
+        step = .importing(current: 0, total: 0, fileName: "")
+
+        Task { @MainActor in
+            let tempDir = FileManager.default.temporaryDirectory
+            let documentsDir = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first
+            // (displayName, tempURL)：displayName 保留原始檔名供 UI 顯示
+            var tempFiles: [(name: String, url: URL)] = []
+
+            for pickerURL in urls {
+                let accessed = pickerURL.startAccessingSecurityScopedResource()
+
+                var isDir: ObjCBool = false
+                FileManager.default.fileExists(atPath: pickerURL.path, isDirectory: &isDir)
+
+                if isDir.boolValue {
+                    // 資料夾：在 security scope 有效期間枚舉並複製全部支援檔案
+                    let found = enumerateSupportedFiles(in: pickerURL)
+                    for fileURL in found {
+                        let tempURL = tempDir.appendingPathComponent(
+                            UUID().uuidString + "_" + fileURL.lastPathComponent
+                        )
+                        if (try? FileManager.default.copyItem(at: fileURL, to: tempURL)) != nil {
+                            tempFiles.append((name: fileURL.lastPathComponent, url: tempURL))
+                        }
+                    }
+                } else {
+                    // 單一檔案
+                    let tempURL = tempDir.appendingPathComponent(
+                        UUID().uuidString + "_" + pickerURL.lastPathComponent
+                    )
+                    if (try? FileManager.default.copyItem(at: pickerURL, to: tempURL)) != nil {
+                        tempFiles.append((name: pickerURL.lastPathComponent, url: tempURL))
+                    }
+                }
+
+                if accessed { pickerURL.stopAccessingSecurityScopedResource() }
+                if deleteSystemDeliveredCopies, let documentsDir,
+                   ImportFileTypes.isSystemDeliveredCopy(pickerURL, documentsDirectory: documentsDir) {
+                    try? FileManager.default.removeItem(at: pickerURL)
+                }
+            }
+
+            guard !tempFiles.isEmpty else {
+                step = .failure(message: languageManager.localized("No supported dive log files found."))
+                return
+            }
+
+            selectedFileLabel = tempFiles.count == 1
+                ? tempFiles[0].name
+                : "\(tempFiles.count) files"
+
+            await runBatchImport(tempFiles: tempFiles)
+        }
+    }
+
     /// 遞迴枚舉資料夾內支援格式的潛水日誌檔案，依檔名排序
     private func enumerateSupportedFiles(in folderURL: URL) -> [URL] {
-        let supported = Set([
-            "uddf", "ssrf", "xml", "json", "csv", "fit", "zip",
-            // v1.1 格式擴充（file_format_research 18 格式盤點）
-            "sml", "sde", "dl7", "zxu", "zxl", "dlf", "dat",
-            "sql", "sqlite", "db", "txt"
-        ])
+        let supported = ImportFileTypes.extensions   // v1.5：集中定義（原本列在這裡，內容相同）
         guard let enumerator = FileManager.default.enumerator(
             at: folderURL,
             includingPropertiesForKeys: [.isRegularFileKey],
@@ -755,4 +782,5 @@ private struct FormatRow: View {
 
 #Preview {
     ImportWizardView()
+        .environment(OpenFileRequest())
 }

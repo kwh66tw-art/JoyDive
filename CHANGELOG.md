@@ -19,6 +19,7 @@ Format: `[vX.Y.Z] — YYYY-MM-DD`
   - R-11 「Slight」水流與水面狀況拆成兩個 key（`Slight (water flow)`）；修正 Slight／Sunny／Wetsuit／Time 多語誤譯（`needs_review`）。
   - `run_tests.sh logbook` 305/0/1。
 - 自由潛水時間一律顯示「分＋秒」（PM 2026-12-19；寫法 PM 定「1min30s／45s」，不滿 1 分省略分、秒補零兩位）：列表、詳細頁、地圖卡片（原本 45 s 顯示「0 min」）；水肺維持整數分鐘（既有「36 min」空格屬 UNIT_FORMAT 送審前校閱項，本批不動）。讀屏用系統 `DateComponentsFormatter` 完整單字（含單複數，例 el「45 δευτερόλεπτα」）；編輯頁讀屏改用新字串 `Duration: %@`，移除無單複數的 `Duration: %1$d minutes %2$d seconds`。`JD2Core/Utilities/DiveTimeDisplay.swift`。`run_tests.sh logbook` 308/0/1。
+- 系統開啟檔案直接匯入（E2，PM 2026-12-19；Mac＋iPhone）：Finder 雙擊／「打開方式」、iOS「檔案」App 分享 ⇒ 切到匯入分頁直接匯入，與選檔共用同一流程（`importFiles`）。`Info.plist` 文件類型 2 組（8 個自行宣告型別 `com.jd2logbook.*` 為預設、xml／json／csv／txt／zip 為 Alternate，通用檔預設程式不變）；`LSSupportsOpeningDocumentsInPlace`＝YES（macOS 不接受 NO）；macOS `handlesExternalEvents` 避免開第二個視窗；系統交付到 Documents 的副本匯入後刪除。.fit／.dat／.db／.sqlite／.sql 只用選檔（PM 12-19 定案）。新字串「Dive Log File」（17 語 `needs_review`）。`ImportFileTypes.swift`、`OpenFileRequest.swift`、`ImportFileTypesTests`（6 支）。`run_tests.sh logbook` 314/0/1。驗證 `docs/screenshots/2026-12-19_mac-open-file/`。
 
 ### 新增
 - 系統評分邀請（PM 2026-12-12「內建評分邀請先做」，iOS＋macOS）：只用 SwiftUI `\.requestReview`（Guideline 5.6.1 禁止自訂評分畫面）。

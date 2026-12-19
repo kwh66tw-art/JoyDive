@@ -48,6 +48,8 @@ struct MainTabView: View {
     @State private var postImportHighlightID: PersistentIdentifier? = nil
     /// v1.4 B1：詳細頁「在地圖上顯示」⇒ 切到地圖分頁，由 `MapView` 選取並置中（`MapFocusRequest`）。
     @State private var mapFocus = MapFocusRequest()
+    /// v1.5（E2）：從系統開啟檔案 ⇒ 切到匯入分頁（實際匯入由 `ImportWizardView` 取走處理）。
+    @Environment(OpenFileRequest.self) private var openFileRequest
 
     #if os(iOS)
     @State private var selectedTab: Int = 0
@@ -72,6 +74,14 @@ struct MainTabView: View {
             selectedTab = 1
             #else
             sidebarSelection = .map
+            #endif
+        }
+        .onChange(of: openFileRequest.pendingURLs.isEmpty, initial: true) { _, isEmpty in
+            guard !isEmpty else { return }
+            #if os(iOS)
+            selectedTab = 2
+            #else
+            sidebarSelection = .importDives
             #endif
         }
     }
@@ -324,4 +334,5 @@ private struct MacLogbookSplitView: View {
 #Preview {
     MainTabView()
         .modelContainer(DiveLogDatabase.shared.modelContainer)
+        .environment(OpenFileRequest())
 }

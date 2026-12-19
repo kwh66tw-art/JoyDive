@@ -23,6 +23,8 @@
 | **zh-Hant／ja 關鍵字「減壓／減圧」** | ⏳ PM | 總指揮建議移除（易被理解為提供減壓指引；潛水安全層級）。增長計劃 §6 第 8 項 |
 | **ASC 支援／隱私權網址換成產品頁** | ⏳ 上架後 | 順序固定：隱私權頁搬進 `https://joydive.pages.dev/joydive-lb/`（AGY 建置、Claude 稽核）→ 通過 G5-b → PM 改 ASC 兩個網址並確認 → 舊網址下線 → repo 改私人（家族決策 2026-12-19） |
 | **版號 1.5（6）** | ⬜ | 目前產物仍 1.4（5）；6 組 build setting 改完以 Release 產物 `defaults read` 驗證 |
+| **App 顯示名稱改 JoyDive-lb** | ⬜ 另案 | 家族總指揮 12-19 記錄：主畫面、分享表、狀態列返回鍵仍顯示「JoyDive²」（`docs/screenshots/2026-12-19_mac-open-file/09`、`11`）；v1.5 送審時改為 JoyDive-lb。改名範圍（顯示名稱、InfoPlist 各語、商店名稱）另案規劃，改完以 Release 產物 `defaults read … CFBundleDisplayName` 驗證 |
+| **E2 系統開啟檔案直接匯入（未提交）** | 🟡 | 驗證紀錄 `docs/screenshots/2026-12-19_mac-open-file/README.md`（Mac a–d、iOS g／h 皆 ✅）。**未驗證**：iOS 選檔第一次點按鈕沒出現選檔器是否為退化（無 `dc8afcf` 對照）；Finder「種類」欄畫面；17 語「Dive Log File」`needs_review`。**已定案**（PM 12-19，經家族總指揮轉述）：.fit／.dat／.db／.sqlite／.sql 只用選檔匯入、不註冊雙擊。✅ 定案（PM 12-19，經家族總指揮轉述）：通用副檔名分享時也列出本 App，接受，維持 Alternate 註冊 |
 
 ## v1.4 送審前待辦（2026-11-04 起累積；送審當天逐項以指令／實機查證）
 
