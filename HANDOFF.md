@@ -3,21 +3,22 @@
 > 交接文件（固定檔名滾動式）。前一版：`docs/handoff-archive/HANDOFF_2026-12-16.md`（再前：`HANDOFF_2026-12-14.md`）。
 
 ## 交接時間
-2026-12-19 晚（產生方式：/handoff skill，session JD2-lb_CC01；同日第二次更新：增長計劃與網站／分工裁示）
+2026-12-19 晚（產生方式：/handoff skill，session JD2-lb_CC01；同日第二次更新：增長計劃與網站／分工裁示；第三次：Mac 實機驗證 6 項）
 
 ## 目前狀態
 - **里程碑**：線上 **v1.4（5）** iOS＋macOS。**v1.5 開發中**（未排程送審）：評分邀請、macOS 工具列固定、潛水編號、列表卡片 #N、新增頁灰字提示、12-16 外部稽核修正、殘氮前導鏈、**12-19：App Icon 改 JD、稽核第二／三組、自潛時間分＋秒**。細節 `CHANGELOG.md` [Unreleased]；送審前待辦 `docs/SUBMISSION_CHECK_NEXT.md` 最上段。
-- **git**：程式最後一筆 `c5851c7`（自潛分＋秒）；文件最後一筆 `bf6e133`（交接、文件複查、CLAUDE.md 308/0/1）；皆已推送（origin/main＝`bf6e133`）。**未追蹤**：`docs/reports/R-2026-12-19-曝光與下載提升計劃.md`（總指揮與 App-lb 建議不提交，repo 公開，⏳ PM）；本次 HANDOFF／送審檢查更新未提交。
+- **git**：程式最後一筆 `c5851c7`（自潛分＋秒）；文件最後一筆 `69893e4`（Mac 實機驗證 6 項）；皆已推送（origin/main＝`69893e4`）。**增長計劃** `docs/reports/R-2026-12-19-曝光與下載提升計劃.md`：PM「不提交」，已列 `.git/info/exclude`（`git status` 不顯示，檔案仍在磁碟）。
 - **測試**：`run_tests.sh logbook` **308／0／1**（12-19；家族總指揮 JD2-Fami_03 重跑相符；唯一 skip＝StoreKit 價格測試）。inject（提交後乾淨樹）：編號 `index + 1→+2` RED、`weightKg 0...12→0...13` RED、秒補零拿掉 RED。
 - **共用層**：DiveKit **v9.21.0**、DiveImportKit **v0.10.0**（12-19 `describe --tags` 核對）。
 - **版號**：產物仍 1.4（5）；v1.5 送審時改 1.5（6）。
-- **macOS**：12-19 只驗 BUILD SUCCEEDED，**新編輯頁／重編號提示／自潛顯示未在 Mac 上實機看**。PM 的 `~/Applications/JoyDive² Dev.app` 仍是 12-16 11:46 的 build（早於 `881e868` 提交 12:04；內容是否與 `881e868` 完全相同未驗證；12-19 三筆未裝）。
+- **macOS**：12-19 audit bundle 實機驗證 6 項（`69893e4`，紀錄 `docs/screenshots/2026-12-19_mac-verify/README.md`）：重編號提示、深度超範圍擋存＋自潛秒欄、列表／詳細頁「45s」、選檔 `.zip`／`.db`、日期不明說明句、大於下一筆擋存 ✅；**地圖地點卡「45s」仍未驗**（背景操作點不開群集）。測後 audit store 還原、正式 store SHA-256 前後相同。PM 的 `~/Applications/JoyDive² Dev.app` 仍是 12-16 11:46 的 build（早於 `881e868` 提交 12:04；內容是否與 `881e868` 完全相同未驗證；12-19 三筆未裝）。
 
 ## 12-19 完成（皆已提交、已推送）
 | 提交 | 內容 | 驗證 |
 |---|---|---|
 | `72fc7ce` | App Icon：JD² → JD、Icon Composer `.icon` 分層（B 版整組垂直置中）；決策 `docs/decisions/D-2026-12-19-App-Icon改JD與Icon-Composer分層.md` | iOS 模擬器主畫面、ictool 三外觀、macOS 圖示（`docs/screenshots/2026-12-19_app-icon-JD/`）；**未驗**：Mac Dock、iOS 17／macOS 14 實機 |
 | `29bd95b` | 稽核 R-09①（編號從 #1，「#0」訊息）、R-09④（開自動編號時順序顛倒才問：保留舊號／依日期從 #1 重編）、R-09⑤（自潛分＋秒輸入；欄位範圍防呆 `DiveInputLimits`：深度 0–200 m、時間 1 s–3 h、配重 0–12 kg、能見度 0–80 m 等，紅字提示＋擋存）、W-01、W-05、W-14、R-10（v1.5 新字串＋上升速率兩句補齊 18 語）、R-11（Slight／Sunny／Wetsuit／Time 誤譯） | 305/0/1；SE 希臘文截圖 `docs/screenshots/2026-12-19_audit-R09/01–03` |
+| `69893e4` | Mac 實機驗證 6 項（希臘文、最窄寬度；截圖＋紀錄，未改程式碼） | 5 ✅、地圖卡未驗；已回報家族總指揮 |
 | `c5851c7` | 自潛時間一律分＋秒（PM 定寫法 `1min30s`／`45s`，秒補零）：列表、詳細頁、地圖卡片；讀屏用系統 `DateComponentsFormatter` 完整單字；編輯頁讀屏改 `Duration: %@` | 308/0/1；`04`、`05` 截圖；**地圖卡片未截圖**（同函式） |
 
 ## 12-19 PM 裁示（經家族總指揮轉達，家族決策 `_JD2-family/decisions/2026-12-19_產品網頁架構與Claude-AGY分工.md`，`e241ce1`／`cfdf901`／`70ac5fd`）
@@ -39,8 +40,7 @@
 
 ## 下一步（按順序）
 1. 開工先核：`git status`、`git log origin/main..HEAD`、兩個 Kit `describe --tags`、`bash /Users/kevin/Documents/AppProject/_JD2-family/scripts/run_tests.sh logbook` 對照 308/0/1。
-2. Mac 實機看 12-19 三項（用 audit bundle，不動 PM 的 Dev app）：開自動編號時的重編號提示、編輯頁範圍紅字＋自潛秒欄、自潛「45s」顯示。
-3. 畫面補驗（前版遺留）：`.zip`／`.db` 選檔、詳細頁「日期不明」說明句、大於後一筆擋存提示框、地圖卡片自潛時間；PM iPhone 重裝最新 build 真機重驗。
+2. 畫面補驗剩：地圖地點卡自潛「45s」（模擬器或 Mac 全螢幕操作）；PM iPhone 重裝最新 build 真機重驗。（Mac 6 項 12-19 已完成，`69893e4`）
 4. PM 審翻譯（462 條）→ 改 `translated`。
 5. 送審前：版號 1.5（6）、What's New 定稿、iOS 英文關鍵字（需 PM 文字）。
 6. 增長計劃 §6 待 PM 決定；網站稽核（G1）時提供隱私權頁每句的 `file:line`。App 顯示名改 JoyDive-lb 的範圍盤點（`CFBundleDisplayName`、ASC、App 內字串）。
@@ -56,6 +56,12 @@
 - 測試資料直接改 SwiftData SQLite：`<container>/Library/Application Support/default.store`，表 `ZDIVELOG`（`ZDIVENUMBER`、`ZDIVEMODE`、`ZDIVETIMESECONDS`、`ZMAXDEPTH`）。
 - 家族總指揮地址：`to: "JD2-Fami_03 [2da40c]"`（以 `ListAgents` 為準）。
 
+**12-19 Mac 驗證新增**
+- macOS 背景操作（`app_*`）在編輯頁、選檔視窗**送不出鍵盤**；`screencapture -l` 抓不到視窗 ⇒ 打字步驟要 PM 授權全螢幕操作，截圖用操作工具的圖、裁掉選單列／Dock。
+- 選檔視窗預設開「下載項目」（會拍到 PM 個人檔名）⇒ 用 ⌘⇧G 前往測試資料夾、⌘1 圖示檢視，截圖裁掉側欄（有個人資料夾名）。
+- 測試資料把紀錄改 `csv-profile` 時，`importExtras` 要有 `jd2GasVerified`（`DiveReplayInput.swift:78`），否則氣體判未知、不重放、日期不明說明句不出現。
+- 編輯只改編號、且與下一筆連號 ⇒ 依 12-14 設計是「往後推號」詢問（`DiveLogEditSheet.swift:1121-1140`），不是擋下；擋下提示要同時改日期換位置（`:1109-1118`）或有空號。
+
 **沿用（細節見 `docs/handoff-archive/HANDOFF_2026-12-16.md`）**
 - 提交：`bash scripts/commit_gate.sh <路徑…>`（GATE_OK 才提交）、逐檔 `git add`；提交／推送／電腦操作／改 `CLAUDE.md` 要 PM 在本 session 直接同意。
 - `hasUnknownDateTime` 是計算屬性，不能進 `#Predicate`（前導鏈不得改回 `fetchLimit`）。
@@ -66,7 +72,8 @@
 ## 專用模擬器與測試資料（可刪）
 - iOS：**`JD2-LB-SE3 iOS27`（`0B83B7BA-F926-41C9-9AB8-5537C312CD73`，iPhone SE 第 3 代，12-19 新建）**——105 筆 mock 潛水，`Z_PK 55` 改 #300、`Z_PK 58` 改自潛 45 s，12-19 已執行一次「依日期從 #1 重編」（水肺 1…104）。`JD2-verify iPhone 17`（`4B362ADA-0B20-461F-8D2C-F129E783E49A`，iOS 27）用於 App Icon 主畫面截圖。前版列的 `JD2-LB-Audit`／`B1-SE`／`FreshInstall`／`Upgrade*`／`Shots` 已不在 `simctl list`；`JD2-verify iPhone 17 iOS26.2` 顯示 runtime 不可用。
 - macOS：`~/Library/Containers/com.jd2logbook.JD2-Logbook.audit`。
-- 截圖：`docs/screenshots/2026-12-19_audit-R09/`（01–05）、`docs/screenshots/2026-12-19_app-icon-JD/`（01–05）。
+- macOS audit store 12-19 已還原為測前（SHA-256 `128a016c…`），自動編號設定已關。
+- 截圖：`docs/screenshots/2026-12-19_mac-verify/`（01–06＋README）、`docs/screenshots/2026-12-19_audit-R09/`（01–05）、`docs/screenshots/2026-12-19_app-icon-JD/`（01–05）。
 
 ## 開場指令建議（給下一個 session）
 先讀本檔與 `docs/SUBMISSION_CHECK_NEXT.md` 最上段；跑 `bash /Users/kevin/Documents/AppProject/_JD2-family/scripts/run_tests.sh logbook`（`set -o pipefail`）對照 308/0/1。
