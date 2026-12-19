@@ -8,6 +8,8 @@ Format: `[vX.Y.Z] — YYYY-MM-DD`
 
 ## [Unreleased] — 下一版（未排程）
 
+- App Icon 改「JD」（移除上標，PM 2026-12-16 品牌裁示）並改用 Icon Composer `.icon` 分層；JD＋logbook 整組垂直置中（PM 12-19 選 B 版）；背景漸層兩站（icon.json 限制，本專案決定）；刪除舊 appiconset。決策 `docs/decisions/D-2026-12-19-App-Icon改JD與Icon-Composer分層.md`，產生腳本 `scripts/generate_app_icon.py`。
+
 ### 新增
 - 系統評分邀請（PM 2026-12-12「內建評分邀請先做」，iOS＋macOS）：只用 SwiftUI `\.requestReview`（Guideline 5.6.1 禁止自訂評分畫面）。
   時機（本專案決定，取自 `R-2026-12-11` 成長報告建議）：①匯入完成且至少新增 1 筆，按「完成」時；②手動新增潛水存檔後、手動紀錄累計 ≥3 筆，**新增頁關閉後**才請求。

@@ -1,0 +1,90 @@
+{
+  "fill-specializations": [
+    {
+      "value": {
+        "linear-gradient": [
+          "srgb:0.10196,0.25098,0.37647,1.00000",
+          "srgb:0.03922,0.08627,0.15686,1.00000"
+        ],
+        "orientation": {
+          "start": {
+            "x": 0.2,
+            "y": 0
+          },
+          "stop": {
+            "x": 0.8,
+            "y": 1
+          }
+        }
+      }
+    },
+    {
+      "appearance": "dark",
+      "value": {
+        "linear-gradient": [
+          "srgb:0.04706,0.12157,0.18039,1.00000",
+          "srgb:0.01961,0.04314,0.07451,1.00000"
+        ],
+        "orientation": {
+          "start": {
+            "x": 0.2,
+            "y": 0
+          },
+          "stop": {
+            "x": 0.8,
+            "y": 1
+          }
+        }
+      }
+    }
+  ],
+  "groups": [
+    {
+      "name": "JD",
+      "layers": [
+        {
+          "image-name": "JD.svg",
+          "name": "JD",
+          "fill-specializations": [
+            {
+              "value": {
+                "solid": "srgb:0.35686,0.72157,0.86275,1.00000"
+              }
+            },
+            {
+              "appearance": "dark",
+              "value": {
+                "solid": "srgb:0.49020,0.83137,0.94118,1.00000"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "logbook",
+      "layers": [
+        {
+          "image-name": "logbook.png",
+          "name": "logbook",
+          "fill-specializations": [
+            {
+              "value": {
+                "solid": "srgb:0.36078,0.78431,0.62745,1.00000"
+              }
+            },
+            {
+              "appearance": "dark",
+              "value": {
+                "solid": "srgb:0.42745,0.83137,0.68235,1.00000"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "supported-platforms": {
+    "squares": "shared"
+  }
+}
